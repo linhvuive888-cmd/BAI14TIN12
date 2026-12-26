@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 14: Định dạng văn bản bằng CSS – Bài giảng tương tác</title>
+<style>
+  :root {
+    --teal: #123e40;
+    --accent: #177866;
+    --accent-light: #e6f2ef;
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #1c2c2c;
+    --border: #cbd8d5;
+    --warn: #b43434;
+    --gold: #c98a12;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--teal), var(--accent));
+    color: #fff;
+    padding: 15px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.32rem; }
+  header .sub { font-size: 0.86rem; opacity: 0.92; }
+  nav {
+    display: flex;
+    gap: 6px;
+    background: #fff;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  nav button {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--teal);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  nav button.active, nav button:hover {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  main {
+    max-width: 1240px;
+    margin: 18px auto;
+    padding: 0 18px 44px;
+  }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(18, 62, 64, 0.05);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    color: var(--teal);
+    font-size: 1.15rem;
+    border-left: 4px solid var(--accent);
+    padding-left: 10px;
+  }
+  .card h3 { margin: 10px 0 8px; color: var(--accent); font-size: 1rem; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--teal); }
+  .btn.outline {
+    background: #fff;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+  .btn.outline:hover { background: var(--accent-light); }
+  .btn.gold { background: var(--gold); color: #fff; }
+  .btn.pink { background: #c2255c; color: #fff; }
+  .tag {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 6px;
+  }
+  .note {
+    background: var(--accent-light);
+    border-left: 4px solid var(--teal);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  label.ctrl {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  select, input[type="range"], input[type="text"] {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.88rem;
+  }
+  .preview-box {
+    border: 1px dashed var(--border);
+    background: #fafcfb;
+    padding: 16px;
+    border-radius: 8px;
+    min-height: 120px;
+  }
+  .code-pill {
+    font-family: Consolas, "Courier New", monospace;
+    background: #102a2b;
+    color: #e4f4f1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  /* Tug of War */
+  .tug-arena {
+    background: #eef6f4;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .tug-teams {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+  }
+  .team-a { color: #c92a2a; }
+  .team-b { color: #1864ab; }
+  .rope-track {
+    position: relative;
+    height: 36px;
+    background: linear-gradient(90deg, #ffe3e3 0%, #f8f9fa 50%, #d0ebff 100%);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .center-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #343a40;
+    transform: translateX(-50%);
+  }
+  .knot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--gold);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transition: left 0.35s ease;
+    white-space: nowrap;
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .opt-btn {
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .opt-btn:hover { background: var(--accent-light); }
+  .opt-btn.correct { background: #d3f9d8; border-color: #2b8a3e; color: #1b4332; font-weight: 700; }
+  .opt-btn.wrong { background: #ffe3e3; border-color: #c92a2a; color: #7f1d1d; }
+  .ok { color: #157347; font-weight: 700; }
+  .err { color: var(--warn); font-weight: 700; }
+
+  /* Oẳn tù tì giành quyền trả lời */
+  .rps-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .rps-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .rps-stage {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+    text-align: center;
+  }
+  .rps-fighter {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fafcfb;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .rps-fighter.winner {
+    border-color: #2b8a3e;
+    background: #ebfbee;
+    box-shadow: 0 0 0 2px rgba(43, 138, 62, 0.2);
+    transform: translateY(-2px);
+  }
+  .rps-hand {
+    font-size: 1.65rem;
+    line-height: 1.2;
+    margin: 4px 0;
+    display: inline-block;
+  }
+  .rps-hand.flipping {
+    animation: rpsFlip 0.16s linear infinite;
+  }
+  @keyframes rpsFlip {
+    0% { transform: rotate(-18deg) scale(0.92); }
+    50% { transform: rotate(18deg) scale(1.08); }
+    100% { transform: rotate(-18deg) scale(0.92); }
+  }
+  .rps-vs {
+    font-weight: 800;
+    color: var(--teal);
+    font-size: 0.9rem;
+  }
+  .rps-status {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--teal);
+    background: var(--accent-light);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+
+  /* Cúp vàng chiến thắng kéo co */
+  .tug-victory-banner {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fff9db 0%, #fff3bf 55%, #ffec99 100%);
+    border: 2px solid #e67700;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    box-shadow: 0 6px 18px rgba(201, 138, 18, 0.22);
+    animation: trophyPop 0.4s ease-out;
+  }
+  .tug-victory-banner.show {
+    display: block;
+  }
+  @keyframes trophyPop {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .trophy-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .trophy-svg {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 8px rgba(217, 119, 6, 0.35));
+    animation: trophyShine 2.4s ease-in-out infinite;
+  }
+  @keyframes trophyShine {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(-3deg); }
+  }
+  .confetti-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    top: -10px;
+    opacity: 0.85;
+    pointer-events: none;
+    animation: confettiFall linear infinite;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
+  }
+
+  /* Color Matrix (ẩn thông điệp ban đầu, mở dần 11 mảnh) */
+  .matrix-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .matrix-layout { grid-template-columns: 1fr; }
+  }
+  .banner-msg {
+    background: #fff9db;
+    border: 1px solid #f59f00;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #7c2d12;
+    text-align: center;
+  }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .lg-chip {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    background: #f8f9fa;
+    color: #6c757d;
+  }
+  .lg-chip.done {
+    color: #fff;
+    border-color: transparent;
+  }
+  .matrix-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #e9ecef;
+    padding: 6px;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(51, 14px);
+    gap: 1px;
+    width: max-content;
+  }
+  .m-cell {
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.56rem;
+    font-weight: 700;
+    background: #ffffff;
+    color: #c5ccd4;
+    border-radius: 1px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .m-cell.lit {
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .q-scroll {
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .q-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    background: #fafcfb;
+  }
+  .q-title { font-weight: 700; margin-bottom: 6px; font-size: 0.88rem; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .c-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.83rem;
+    cursor: pointer;
+  }
+  .c-btn.picked-ok { background: #2b8a3e; color: #fff; border-color: #2b8a3e; font-weight: 700; }
+  .c-btn.picked-bad { background: #c92a2a; color: #fff; border-color: #c92a2a; }
+
+  /* Editor & Live Frame */
+  textarea.editor {
+    width: 100%;
+    min-height: 220px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #102a2b;
+    color: #e8f7f4;
+    line-height: 1.5;
+  }
+  iframe.live {
+    width: 100%;
+    min-height: 300px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  /* Fireworks Canvas & Celebration Modal */
+  #fireworksCanvas {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 60;
+    pointer-events: none;
+  }
+  #fireworksCanvas.active { display: block; }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 43, 0.55);
+    z-index: 70;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 480px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+  .music-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+
+  /* Hướng dẫn quy trình tách tệp & cá nhân hóa tại Tab 4 */
+  .step-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+  .step-box {
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 11px 12px;
+    background: #fafcfb;
+    font-size: 0.88rem;
+  }
+  .step-badge {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .step-box p {
+    margin: 4px 0 0;
+    color: #2b3a3a;
+  }
+  .personalize-panel {
+    background: #f4f9f8;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .p-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .p-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .p-field input, .p-field textarea, .p-field select {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.86rem;
+  }
+  .file-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 6px;
+  }
+  .submit-card {
+    background: #eef6f4;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 13px 15px;
+    margin-top: 14px;
+  }
+  .toast-msg {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #157347;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<header>
+  <div>
+    <h1>BÀI 14: ĐỊNH DẠNG VĂN BẢN BẰNG CSS</h1>
+    <div class="sub">Tin học 12 – Kết nối tri thức với cuộc sống | Tiết PPCT: 33–34 | Trường THPT Đakrông</div>
+  </div>
+  <div class="sub">GV: Nguyễn Thị Lê Mộng Linh</div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('t1', this)">01. Khởi động</button>
+  <button onclick="showTab('t2', this)">02. Khám phá & Thử nghiệm</button>
+  <button onclick="showTab('t3', this)">03. Luyện tập (Ma trận sắc màu)</button>
+  <button onclick="showTab('t4', this)">04. Thực hành – Vận dụng (Thiệp 2027)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: KHỞI ĐỘNG -->
+  <section id="t1" class="tab active">
+    <div class="card">
+      <h2>Phần 1A: Trò chơi Kéo co tri thức – 5 câu kiểm tra bài cũ (Bài 13)</h2>
+      <p>Hai đội <strong>Đội A (Đỏ)</strong> và <strong>Đội B (Xanh)</strong> oẳn tù tì giành quyền trả lời trước mỗi câu hỏi và cùng trả lời 5 câu ôn tập Bài 13 để kéo nút thắt về phía đội mình.</p>
+      <div class="tug-arena">
+        <div class="tug-teams">
+          <span class="team-a">ĐỘI A (ĐỎ): <span id="scoreA">0</span> điểm</span>
+          <span id="tugStatus" class="tag">Câu 1 / 5</span>
+          <span class="team-b">ĐỘI B (XANH): <span id="scoreB">0</span> điểm</span>
+        </div>
+        <div class="rope-track">
+          <div class="center-line"></div>
+          <div class="knot" id="ropeKnot">NÚT THẮT</div>
+        </div>
+      </div>
+
+      <div class="rps-panel" id="rpsPanel">
+        <div class="rps-header">
+          <strong style="color:var(--teal); font-size:0.92rem;">Oẳn tù tì giành quyền trả lời trước</strong>
+          <div class="ctrl-row" style="margin-bottom:0; gap:8px;">
+            <label class="ctrl" style="font-size:0.83rem;">
+              <input type="checkbox" id="autoRpsToggle" checked> Tự động oẳn tù tì khi sang câu mới
+            </label>
+            <button type="button" class="btn" id="rpsBtn" onclick="startRpsRound(true)">Oẳn tù tì</button>
+          </div>
+        </div>
+        <div class="rps-stage">
+          <div class="rps-fighter" id="rpsBoxA">
+            <div style="font-weight:700; color:#c92a2a; font-size:0.88rem;">Đội A (Đỏ)</div>
+            <div class="rps-hand" id="rpsHandA">✊</div>
+            <div id="rpsLabelA" style="font-size:0.84rem; font-weight:600;">Búa</div>
+          </div>
+          <div class="rps-vs">VS</div>
+          <div class="rps-fighter" id="rpsBoxB">
+            <div style="font-weight:700; color:#1864ab; font-size:0.88rem;">Đội B (Xanh)</div>
+            <div class="rps-hand" id="rpsHandB">✌️</div>
+            <div id="rpsLabelB" style="font-size:0.84rem; font-weight:600;">Kéo</div>
+          </div>
+        </div>
+        <div class="rps-status" id="rpsStatus">Bấm "Oẳn tù tì" hoặc chuyển sang câu mới để chọn đội được quyền trả lời trước.</div>
+      </div>
+
+      <div id="tugQuestionBox" class="preview-box"></div>
+
+      <div class="tug-victory-banner" id="tugVictoryBanner">
+        <span class="confetti-dot" style="left:8%; background:#e03131; animation-duration:2.2s; animation-delay:0.1s;"></span>
+        <span class="confetti-dot" style="left:22%; background:#1971c2; animation-duration:2.6s; animation-delay:0.5s;"></span>
+        <span class="confetti-dot" style="left:38%; background:#2b8a3e; animation-duration:2.1s; animation-delay:0.2s;"></span>
+        <span class="confetti-dot" style="left:55%; background:#e67700; animation-duration:2.7s; animation-delay:0.7s;"></span>
+        <span class="confetti-dot" style="left:72%; background:#9c36b5; animation-duration:2.3s; animation-delay:0.3s;"></span>
+        <span class="confetti-dot" style="left:88%; background:#f08c00; animation-duration:2.5s; animation-delay:0.6s;"></span>
+        <div class="trophy-row">
+          <svg class="trophy-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldCupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe066"/>
+                <stop offset="50%" stop-color="#fab005"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 10h28v14c0 8.2-6.2 14.5-14 14.5S18 32.2 18 24V10z" fill="url(#goldCupGrad)" stroke="#b45309" stroke-width="2"/>
+            <path d="M18 14h-5c-2.5 0-4 2-4 4.5 0 5.5 4.2 9.5 9 10.5" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 14h5c2.5 0 4 2 4 4.5 0 5.5-4.2 9.5-9 10.5" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <rect x="29" y="38.5" width="6" height="9" fill="#d97706"/>
+            <path d="M22 47.5h20l3 5H19l3-5z" fill="#f59f00" stroke="#b45309" stroke-width="1.8"/>
+            <rect x="16" y="52.5" width="32" height="5" rx="2" fill="#92400e"/>
+            <polygon points="32,16 34.2,21 39.6,21.5 35.5,25 36.8,30.2 32,27.3 27.2,30.2 28.5,25 24.4,21.5 29.8,21" fill="#fff9db"/>
+          </svg>
+          <div style="flex:1; min-width:220px;">
+            <div id="tugWinnerTitle" style="font-size:1.12rem; font-weight:800; color:#8c2d00;">CÚP VÀNG CHIẾN THẮNG!</div>
+            <div id="tugWinnerDesc" style="font-size:0.92rem; color:#495057; margin-top:2px;"></div>
+            <div class="ctrl-row" style="margin-top:8px; margin-bottom:0;">
+              <button type="button" class="btn gold" onclick="playApplauseSound()">Phát lại tiếng vỗ tay</button>
+              <button type="button" class="btn outline" id="applauseMuteBtn" onclick="toggleApplauseMute()">Âm thanh vỗ tay: Đang bật</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-row" style="margin-top:10px;">
+        <button type="button" class="btn outline" onclick="resetTug()">Chơi lại kéo co</button>
+        <button type="button" class="btn" onclick="goStep1B()">Chuyển sang Bật/Tắt CSS (Bước 1B) →</button>
+      </div>
+    </div>
+
+    <div class="card" id="step1BCard">
+      <h2>Phần 1B: Trải nghiệm Bật/Tắt CSS trên văn bản “Lịch sử CSS” (Hình 14.1)</h2>
+      <p>Sau khi khởi động sôi nổi, hãy bấm <strong>Bật CSS</strong> / <strong>Tắt CSS</strong> để so sánh sự thay đổi trước và sau định dạng.</p>
+      <div class="ctrl-row">
+        <button class="btn" onclick="toggleIntroCSS(true)">Bật CSS</button>
+        <button class="btn outline" onclick="toggleIntroCSS(false)">Tắt CSS</button>
+        <span id="introStatus" class="tag">Đang TẮT CSS</span>
+      </div>
+      <div class="grid-2">
+        <div class="preview-box">
+          <h3 id="introH" style="margin-top:0; color:#000; font-family:serif;">Lịch sử CSS</h3>
+          <p id="introP" style="margin:0; color:#000; font-family:serif;">Ý tưởng của CSS do kĩ sư Håkon Wium Lie, người Na Uy, thiết lập năm 1994 trong khi làm việc với Tim Berners-Lee tại viện hạt nhân CERN.</p>
+        </div>
+        <div class="code-pill" id="introCode">/* Chưa áp dụng mẫu CSS */
+/* Trình duyệt hiển thị theo mặc định */</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: KHÁM PHÁ & THỬ NGHIỆM -->
+  <section id="t2" class="tab">
+    <div class="card">
+      <h2>1. Thử nghiệm trực tiếp các thuộc tính định dạng văn bản CSS</h2>
+      <div class="ctrl-row">
+        <label class="ctrl">font-family:
+          <select id="fFam" onchange="updateDemo()">
+            <option value="serif">serif (có chân)</option>
+            <option value="sans-serif">sans-serif (không chân)</option>
+            <option value="monospace">monospace (rộng đều)</option>
+            <option value="cursive">cursive (viết tay)</option>
+            <option value="fantasy">fantasy (trừu tượng)</option>
+          </select>
+        </label>
+        <label class="ctrl">font-size:
+          <input type="range" id="fSize" min="14" max="28" value="18" oninput="updateDemo()">
+          <span id="fSizeVal">18px</span>
+        </label>
+        <label class="ctrl">font-style:
+          <select id="fStyle" onchange="updateDemo()">
+            <option value="normal">normal</option>
+            <option value="italic">italic</option>
+          </select>
+        </label>
+        <label class="ctrl">font-weight:
+          <select id="fWeight" onchange="updateDemo()">
+            <option value="normal">normal</option>
+            <option value="bold">bold</option>
+            <option value="900">900</option>
+          </select>
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <label class="ctrl">color:
+          <select id="fColor" onchange="updateDemo()">
+            <option value="#1c2c2c">black</option>
+            <option value="#c92a2a">red</option>
+            <option value="#1864ab">blue</option>
+            <option value="#2b8a3e">green</option>
+            <option value="#5f3dc4">purple</option>
+            <option value="#d9480f">orange</option>
+          </select>
+        </label>
+        <label class="ctrl">text-align:
+          <select id="tAlign" onchange="updateDemo()">
+            <option value="left">left</option>
+            <option value="center">center</option>
+            <option value="right">right</option>
+            <option value="justify">justify</option>
+          </select>
+        </label>
+        <label class="ctrl">text-decoration:
+          <select id="tDeco" onchange="updateDemo()">
+            <option value="none">none</option>
+            <option value="underline">underline</option>
+            <option value="overline">overline</option>
+            <option value="line-through">line-through</option>
+          </select>
+        </label>
+        <label class="ctrl">text-indent:
+          <select id="tIndent" onchange="updateDemo()">
+            <option value="0px">0px</option>
+            <option value="2em">2em</option>
+            <option value="-1em">-1em (treo)</option>
+          </select>
+        </label>
+        <label class="ctrl">line-height:
+          <select id="lHeight" onchange="updateDemo()">
+            <option value="1.5">1.5</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2">
+        <div class="preview-box">
+          <p id="demoText" style="margin:0;">Chúc mỗi ngày mới đều là một khởi đầu đầy năng lượng, bình an và sáng tạo.</p>
+        </div>
+        <div class="code-pill" id="demoCode"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Tính kế thừa và Thứ tự ưu tiên (*, cascading, !important)</h2>
+      <div class="ctrl-row">
+        <label class="ctrl"><input type="checkbox" id="cBody" checked onchange="updateCascade()"> body { color: blue; }</label>
+        <label class="ctrl"><input type="checkbox" id="cH1Imp" checked onchange="updateCascade()"> h1 { text-align: center !important; color: red; }</label>
+        <label class="ctrl"><input type="checkbox" id="cH1Last" checked onchange="updateCascade()"> h1 { text-align: left; color: green; }</label>
+        <label class="ctrl"><input type="checkbox" id="cStar" checked onchange="updateCascade()"> * { color: gray; }</label>
+      </div>
+      <div class="preview-box">
+        <h3 id="casH1" style="margin-top:0;">Tính kế thừa của CSS</h3>
+        <h4 id="casH2" style="margin:6px 0;">1. Mô hình cây HTML</h4>
+        <p id="casP" style="margin:0;">Đoạn văn kế thừa định dạng từ phần tử cha trong cây HTML.</p>
+      </div>
+      <div class="note" id="cascadeNote"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LUYỆN TẬP - MA TRẬN SẮC MÀU (ẨN THÔNG ĐIỆP BAN ĐẦU) -->
+  <section id="t3" class="tab">
+    <div class="card">
+      <h2>Luyện tập: Ma trận sắc màu – Giải mã 11 mảnh ghép bí ẩn</h2>
+      <p>Ban đầu ma trận chỉ là các chữ cái mờ. Có <strong>11 câu hỏi</strong> tương ứng <strong>11 mảnh ký tự</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu mảnh ký tự đó; hoàn thành đủ 11 câu sẽ bung pháo hoa và mở giai điệu ăn mừng!</p>
+      <div class="ctrl-row">
+        <span id="matrixProgress" class="tag">Đã giải: 0 / 11 mảnh</span>
+        <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
+        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Happy New Year: Đang bật</button>
+        <button class="btn outline" onclick="stopFireworks()">Tắt pháo hoa</button>
+      </div>
+      <div class="matrix-layout">
+        <div>
+          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng mảnh ký tự!</div>
+          <div class="legend-bar" id="legendBar"></div>
+          <div class="matrix-scroll">
+            <div class="matrix-grid" id="matrixGrid"></div>
+          </div>
+        </div>
+        <div class="q-scroll" id="matrixQuestions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: THỰC HÀNH – VẬN DỤNG (THIỆP MỤC TIÊU NĂM MỚI) -->
+  <section id="t4" class="tab">
+    <div class="card">
+      <h2>Thực hành – Vận dụng: Thiết kế &amp; tách tệp <code>styles.css</code> + <code>index.html</code></h2>
+      <p>Hoàn thiện thiệp mục tiêu năm mới bằng cách tách riêng định dạng sang tệp <strong>styles.css</strong> và liên kết ngoài từ tệp <strong>index.html</strong> thông qua thẻ <code>&lt;link rel="stylesheet" href="styles.css"&gt;</code>.</p>
+
+      <div class="ctrl-row">
+        <button type="button" class="btn" id="btnTpl1" onclick="loadCardTemplate(1)">Mẫu 1: Mục tiêu &amp; Khát vọng bứt phá</button>
+        <button type="button" class="btn outline" id="btnTpl2" onclick="loadCardTemplate(2)">Mẫu 2: Gieo mầm tri thức &amp; Bình an</button>
+        <button type="button" class="btn gold" onclick="applyCard()">Cập nhật xem trước</button>
+        <span id="t4Toast" class="toast-msg"></span>
+      </div>
+
+      <!-- Quy trình 5 bước thực hành -->
+      <div class="step-guide-grid">
+        <div class="step-box">
+          <span class="step-badge">Bước 1</span>
+          <strong>Chọn 1 trong 2 mẫu thiệp</strong>
+          <p>Chọn <em>Mẫu 1 (Mục tiêu &amp; Khát vọng bứt phá)</em> hoặc <em>Mẫu 2 (Gieo mầm tri thức &amp; Bình an)</em> làm nền tảng.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-badge">Bước 2</span>
+          <strong>Tạo &amp; lưu <code>styles.css</code></strong>
+          <p>Sao chép mã CSS, chỉnh sửa màu sắc, phông chữ, căn lề, cỡ chữ nếu cần và lưu thành tệp tên <code>styles.css</code>.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-badge">Bước 3</span>
+          <strong>Tạo &amp; lưu <code>index.html</code></strong>
+          <p>Cá nhân hóa nội dung thiệp theo mục tiêu của em, giữ thẻ <code>&lt;link rel="stylesheet" href="styles.css"&gt;</code> trong <code>&lt;head&gt;</code> và lưu tên <code>index.html</code>.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-badge">Bước 4</span>
+          <strong>Lưu cùng 1 thư mục</strong>
+          <p>Đặt <code>styles.css</code> và <code>index.html</code> chung 1 thư mục để đường dẫn tương đối <code>styles.css</code> áp dụng chính xác.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-badge">Bước 5</span>
+          <strong>Nộp sản phẩm</strong>
+          <p>Kiểm tra thiệp mở tốt trên trình duyệt rồi gửi bài qua biểu mẫu Google Forms của lớp.</p>
+        </div>
+      </div>
+
+      <!-- Trình cá nhân hóa nội dung & tùy chỉnh nhanh CSS -->
+      <div class="personalize-panel">
+        <div class="ctrl-row" style="margin-bottom:6px; justify-content:space-between;">
+          <strong style="color:var(--teal); font-size:0.95rem;">Trình cá nhân hóa nội dung thiệp &amp; tùy chỉnh nhanh CSS</strong>
+          <button type="button" class="btn outline" style="padding:5px 10px; font-size:0.82rem;" onclick="applyPersonalizationToCode()">Áp dụng cá nhân hóa vào mã</button>
+        </div>
+        <div class="p-grid">
+          <label class="p-field">
+            Họ và tên / Lớp của em
+            <input type="text" id="pAuthor" value="Học sinh – Lớp 12A5" placeholder="Ví dụ: Nguyễn Minh Anh – 12A5">
+          </label>
+          <label class="p-field">
+            Tiêu đề thiệp
+            <input type="text" id="pTitle" value="MỤC TIÊU &amp; KHÁT VỌNG BỨT PHÁ 2027" placeholder="Nhập tiêu đề thiệp">
+          </label>
+          <label class="p-field">
+            Phông chữ chính (font-family)
+            <select id="pFont" onchange="quickTuneCardCSS()">
+              <option value="sans-serif">sans-serif (hiện đại, dễ đọc)</option>
+              <option value="Georgia, serif">Georgia, serif (trang trọng, cổ điển)</option>
+              <option value="'Courier New', monospace">monospace (công nghệ, lập trình)</option>
+            </select>
+          </label>
+          <label class="p-field">
+            Màu chủ đạo &amp; căn tiêu đề
+            <div style="display:flex; gap:6px;">
+              <select id="pColor" onchange="quickTuneCardCSS()">
+                <option value="#c92a2a">Đỏ đô (#c92a2a)</option>
+                <option value="#1864ab">Xanh dương (#1864ab)</option>
+                <option value="#177866">Xanh ngọc (#177866)</option>
+                <option value="#5f3dc4">Tím đậm (#5f3dc4)</option>
+              </select>
+              <select id="pAlign" onchange="quickTuneCardCSS()">
+                <option value="center">Căn giữa</option>
+                <option value="left">Căn trái</option>
+                <option value="justify">Căn đều</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <div class="p-grid" style="margin-top:8px;">
+          <label class="p-field">
+            Mục tiêu học tập &amp; rèn luyện
+            <textarea id="pGoalStudy" rows="2" placeholder="Nhập mục tiêu học tập, môn học, kỹ năng..."></textarea>
+          </label>
+          <label class="p-field">
+            Định hướng bản thân &amp; lời chúc năm mới
+            <textarea id="pGoalLife" rows="2" placeholder="Nhập mục tiêu rèn luyện, sức khỏe, gắn kết..."></textarea>
+          </label>
+        </div>
+        <div class="note" style="margin-top:8px; font-size:0.84rem;">
+          <strong>Lưu ý an toàn thông tin cá nhân:</strong> Không ghi số điện thoại, địa chỉ nhà riêng, tài khoản cá nhân hay thông tin nhạy cảm lên nội dung thiệp.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="file-header-bar">
+            <h3 style="margin:0;">1. Tệp <code>styles.css</code> (Định dạng văn bản CSS)</h3>
+            <div class="ctrl-row" style="margin-bottom:0; gap:6px;">
+              <button type="button" class="btn outline" style="padding:5px 10px; font-size:0.82rem;" onclick="copyTextFromEl('cssCardEditor', 'Đã sao chép mã styles.css!')">Sao chép CSS</button>
+              <button type="button" class="btn outline" style="padding:5px 10px; font-size:0.82rem;" onclick="downloadSingleFile('styles.css', document.getElementById('cssCardEditor').value, 'text/css;charset=utf-8')">Tải styles.css</button>
+            </div>
+          </div>
+          <textarea id="cssCardEditor" class="editor" style="min-height:175px;"></textarea>
+
+          <div class="file-header-bar">
+            <h3 style="margin:0;">2. Tệp <code>index.html</code> (Có liên kết <code>styles.css</code>)</h3>
+            <div class="ctrl-row" style="margin-bottom:0; gap:6px;">
+              <button type="button" class="btn outline" style="padding:5px 10px; font-size:0.82rem;" onclick="copyTextFromEl('htmlCardEditor', 'Đã sao chép mã index.html!')">Sao chép HTML</button>
+              <button type="button" class="btn outline" style="padding:5px 10px; font-size:0.82rem;" onclick="downloadSingleFile('index.html', document.getElementById('htmlCardEditor').value, 'text/html;charset=utf-8')">Tải index.html</button>
+            </div>
+          </div>
+          <textarea id="htmlCardEditor" class="editor" style="min-height:215px;"></textarea>
+        </div>
+
+        <div>
+          <h3>Xem trước Thiệp (mô phỏng liên kết <code>styles.css</code> + <code>index.html</code>)</h3>
+          <iframe id="cardLiveFrame" class="live" style="min-height:445px;"></iframe>
+        </div>
+      </div>
+
+      <!-- Bước 5: Nộp sản phẩm -->
+      <div class="submit-card">
+        <h3 style="margin-top:0; color:var(--teal);">Bước 5: Kiểm tra trước khi nộp &amp; gửi sản phẩm</h3>
+        <ul style="margin:6px 0 12px; padding-left:20px; font-size:0.9rem;">
+          <li>Trong thư mục làm việc có đủ 2 tệp đặt đúng tên: <code>index.html</code> và <code>styles.css</code> (cùng cấp, không sai chính tả).</li>
+          <li>Tệp <code>index.html</code> có thẻ <code>&lt;link rel="stylesheet" href="styles.css"&gt;</code> bên trong <code>&lt;head&gt;</code> và nội dung đã được cá nhân hóa.</li>
+          <li>Mở thử tệp <code>index.html</code> bằng trình duyệt để xác nhận định dạng CSS hiển thị đúng như mong muốn trước khi nộp.</li>
+        </ul>
+        <div class="ctrl-row" style="margin-bottom:0;">
+          <a class="btn" href="https://forms.gle/tH1PJ9dDn9LoPTuS9" target="_blank" rel="noopener noreferrer">Mở biểu mẫu nộp bài (Google Forms)</a>
+          <button type="button" class="btn outline" onclick="copySubmitLink()">Sao chép link nộp bài</button>
+          <span style="font-size:0.85rem; color:#495057;">Link: <code>https://forms.gle/tH1PJ9dDn9LoPTuS9</code></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal chúc mừng hoàn thành 11 câu + pháo hoa + nhạc chill -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal-box">
+    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 MẢNH!</h2>
+    <p>Chúc mừng em đã hoàn thành bức tranh ma trận sắc màu:</p>
+    <div id="revealedBannerText" style="font-size:1.3rem; font-weight:800; color:#c92a2a; margin:8px 0;"></div>
+    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát trực tiếp cùng lớp!</p>
+    <div class="ctrl-row" style="justify-content:center; margin-top:10px;">
+      <button class="btn outline" onclick="toggleChillMusic()">Bật / Tắt giai điệu</button>
+      <button class="btn" onclick="closeWinModal()">Đóng hộp thoại (giữ pháo hoa)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Chuyển đổi giữa các tab nội dung chính của bài giảng
+function showTab(id, btn) {
+  document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Cuộn mượt xuống Phần 1B trong Tab Khởi động
+function goStep1B() {
+  document.getElementById('step1BCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+// 01A. KÉO CO TRI THỨC (5 CÂU BÀI 13)
+const tugQuestions = [
+  {
+    q: "Câu 1. Mẫu định dạng CSS (Cascading Style Sheets) được hiểu đúng nhất là gì?",
+    opts: [
+      "A. Ngôn ngữ đánh dấu dùng để khai báo cấu trúc khung trang web",
+      "B. Tập hợp mẫu định dạng độc lập với HTML để tạo kiểu cho web",
+      "C. Phần mềm chuyên dụng biên dịch mã nguồn trang web sang ảnh",
+      "D. Giao thức truyền tải siêu văn bản giữa trình duyệt và máy chủ"
+    ],
+    ans: 1
+  },
+  {
+    q: "Câu 2. Cấu trúc tổng quát của một mẫu định dạng CSS gồm hai phần chính nào?",
+    opts: [
+      "A. Bộ chọn (selector) và vùng mô tả (declaration block)",
+      "B. Thẻ mở (opening tag) và thẻ đóng (closing tag)",
+      "C. Phần khai báo đầu (head) và phần thân nội dung (body)",
+      "D. Tên thuộc tính (property) và giá trị thuộc tính (value)"
+    ],
+    ans: 0
+  },
+  {
+    q: "Câu 3. Trong vùng mô tả của một mẫu định dạng CSS có nhiều quy định, các quy định này được phân cách với nhau bằng dấu gì?",
+    opts: [
+      "A. Dấu phẩy (,) đặt sau mỗi cặp thuộc tính và giá trị",
+      "B. Dấu chấm phẩy (;) đặt sau mỗi cặp thuộc tính và giá trị",
+      "C. Dấu hai chấm (:) đặt sau mỗi cặp thuộc tính và giá trị",
+      "D. Dấu gạch chéo (/) đặt sau mỗi cặp thuộc tính và giá trị"
+    ],
+    ans: 1
+  },
+  {
+    q: "Câu 4. Cách thiết lập CSS nào cho phép viết định dạng một lần và áp dụng đồng thời cho nhiều trang web khác nhau?",
+    opts: [
+      "A. Đặt thuộc tính style trực tiếp bên trong từng thẻ HTML",
+      "B. Viết mã CSS bên trong thẻ <style> ở phần head của tệp",
+      "C. Lưu mã vào tệp .css bên ngoài rồi liên kết với các trang",
+      "D. Chèn toàn bộ quy định định dạng vào bên trong phần body"
+    ],
+    ans: 2
+  },
+  {
+    q: "Câu 5. Một trong những vai trò, ý nghĩa quan trọng của CSS trong thiết kế trang web là gì?",
+    opts: [
+      "A. Thay thế hoàn toàn HTML trong việc tạo nội dung văn bản",
+      "B. Tự động tối ưu tốc độ đường truyền mạng cho người dùng",
+      "C. Tách riêng việc tạo nội dung HTML và thiết lập định dạng",
+      "D. Mã hóa dữ liệu biểu mẫu gửi từ trình duyệt lên máy chủ"
+    ],
+    ans: 2
+  }
+];
+let tugIdx = 0, scoreA = 0, scoreB = 0, ropePos = 0;
+
+let tugTimer = null;
+let selectedTugTeam = 'A';
+let rpsSpinTimer = null;
+let rpsSpinning = false;
+let applauseMuted = false;
+
+const rpsChoices = [
+  { key: 'rock', label: 'Búa', icon: '✊' },
+  { key: 'scissors', label: 'Kéo', icon: '✌️' },
+  { key: 'paper', label: 'Bao', icon: '🖐️' }
+];
+
+// Escape ký tự HTML đặc biệt để trình duyệt hiển thị nguyên văn thẻ như <style>
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Xác định kết quả thắng thua oẳn tù tì: trả về 'A', 'B' hoặc 'draw'
+function judgeRps(aKey, bKey) {
+  if (aKey === bKey) return 'draw';
+  if (
+    (aKey === 'rock' && bKey === 'scissors') ||
+    (aKey === 'scissors' && bKey === 'paper') ||
+    (aKey === 'paper' && bKey === 'rock')
+  ) {
+    return 'A';
+  }
+  return 'B';
+}
+
+// Đồng bộ lựa chọn đội trả lời trên giao diện câu hỏi hiện tại
+function syncTugTeamRadio() {
+  const radio = document.querySelector(`input[name="tugTeam"][value="${selectedTugTeam}"]`);
+  if (radio) radio.checked = true;
+}
+
+// Thực hiện oẳn tù tì ngẫu nhiên có hiệu ứng xoay và tự động xử lý nếu hòa
+function startRpsRound(allowAutoRematch = true) {
+  if (tugIdx >= tugQuestions.length || rpsSpinning) return;
+  if (rpsSpinTimer) { clearInterval(rpsSpinTimer); rpsSpinTimer = null; }
+
+  rpsSpinning = true;
+  const rpsBtn = document.getElementById('rpsBtn');
+  const handA = document.getElementById('rpsHandA');
+  const handB = document.getElementById('rpsHandB');
+  const labelA = document.getElementById('rpsLabelA');
+  const labelB = document.getElementById('rpsLabelB');
+  const boxA = document.getElementById('rpsBoxA');
+  const boxB = document.getElementById('rpsBoxB');
+  const statusEl = document.getElementById('rpsStatus');
+
+  if (rpsBtn) rpsBtn.disabled = true;
+  boxA.classList.remove('winner');
+  boxB.classList.remove('winner');
+  handA.classList.add('flipping');
+  handB.classList.add('flipping');
+  statusEl.textContent = 'Đang oẳn tù tì...';
+
+  let ticks = 0;
+  rpsSpinTimer = setInterval(() => {
+    ticks++;
+    const randA = rpsChoices[Math.floor(Math.random() * rpsChoices.length)];
+    const randB = rpsChoices[Math.floor(Math.random() * rpsChoices.length)];
+    handA.textContent = randA.icon;
+    labelA.textContent = randA.label;
+    handB.textContent = randB.icon;
+    labelB.textContent = randB.label;
+
+    if (ticks >= 8) {
+      clearInterval(rpsSpinTimer);
+      rpsSpinTimer = null;
+      handA.classList.remove('flipping');
+      handB.classList.remove('flipping');
+
+      const finalA = rpsChoices[Math.floor(Math.random() * rpsChoices.length)];
+      const finalB = rpsChoices[Math.floor(Math.random() * rpsChoices.length)];
+      handA.textContent = finalA.icon;
+      labelA.textContent = finalA.label;
+      handB.textContent = finalB.icon;
+      labelB.textContent = finalB.label;
+
+      const outcome = judgeRps(finalA.key, finalB.key);
+      if (outcome === 'A') {
+        selectedTugTeam = 'A';
+        syncTugTeamRadio();
+        boxA.classList.add('winner');
+        statusEl.innerHTML = `<span class="ok">Đội A ra ${finalA.label} thắng ${finalB.label} của Đội B! Đội A được quyền trả lời trước.</span>`;
+        rpsSpinning = false;
+        if (rpsBtn) rpsBtn.disabled = false;
+      } else if (outcome === 'B') {
+        selectedTugTeam = 'B';
+        syncTugTeamRadio();
+        boxB.classList.add('winner');
+        statusEl.innerHTML = `<span class="ok">Đội B ra ${finalB.label} thắng ${finalA.label} của Đội A! Đội B được quyền trả lời trước.</span>`;
+        rpsSpinning = false;
+        if (rpsBtn) rpsBtn.disabled = false;
+      } else {
+        statusEl.textContent = `Hai đội cùng ra ${finalA.label} (Hòa)! Đang oẳn tù tì lại để phân định...`;
+        rpsSpinning = false;
+        if (allowAutoRematch) {
+          setTimeout(() => startRpsRound(false), 520);
+        } else if (rpsBtn) {
+          rpsBtn.disabled = false;
+        }
+      }
+    }
+  }, 75);
+}
+
+// Tổng hợp âm thanh tiếng vỗ tay chúc mừng bằng Web Audio API
+function playApplauseSound() {
+  if (applauseMuted) return;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const clapCount = 26;
+    for (let c = 0; c < clapCount; c++) {
+      const startTime = now + c * 0.065 + (Math.random() * 0.025);
+      const duration = 0.055 + Math.random() * 0.03;
+      const sampleLen = Math.floor(audioCtx.sampleRate * duration);
+      const buf = audioCtx.createBuffer(1, sampleLen, audioCtx.sampleRate);
+      const chData = buf.getChannelData(0);
+      for (let i = 0; i < sampleLen; i++) {
+        const t = i / sampleLen;
+        const env = Math.pow(1 - t, 2.2) * (t < 0.08 ? t / 0.08 : 1);
+        chData[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(1350 + Math.random() * 750, startTime);
+      bandpass.Q.setValueAtTime(1.15, startTime);
+
+      const highpass = audioCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(650, startTime);
+
+      const gain = audioCtx.createGain();
+      const crescendo = 0.14 + Math.min(0.14, (c / clapCount) * 0.14);
+      gain.gain.setValueAtTime(crescendo, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      src.connect(bandpass);
+      bandpass.connect(highpass);
+      highpass.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(startTime);
+    }
+  } catch (e) {}
+}
+
+// Bật hoặc tắt âm thanh tiếng vỗ tay chúc mừng
+function toggleApplauseMute() {
+  applauseMuted = !applauseMuted;
+  const btn = document.getElementById('applauseMuteBtn');
+  if (btn) {
+    btn.textContent = applauseMuted ? 'Âm thanh vỗ tay: Đã tắt' : 'Âm thanh vỗ tay: Đang bật';
+  }
+  if (!applauseMuted && document.getElementById('tugVictoryBanner').classList.contains('show')) {
+    playApplauseSound();
+  }
+}
+
+// Hiển thị cúp vàng và phát tiếng vỗ tay khi trận kéo co kết thúc
+function showTugVictory(winnerText, summaryText) {
+  const banner = document.getElementById('tugVictoryBanner');
+  const titleEl = document.getElementById('tugWinnerTitle');
+  const descEl = document.getElementById('tugWinnerDesc');
+  if (!banner || !titleEl || !descEl) return;
+
+  titleEl.textContent = `CÚP VÀNG KÉO CO: ${winnerText}`;
+  descEl.textContent = summaryText;
+  banner.classList.add('show');
+  playApplauseSound();
+}
+
+// Ẩn banner cúp vàng khi chơi lại kéo co
+function hideTugVictory() {
+  const banner = document.getElementById('tugVictoryBanner');
+  if (banner) banner.classList.remove('show');
+}
+
+// Cập nhật điểm số và vị trí nút thắt trên dây kéo co (giới hạn trong phạm vi 5 câu)
+function syncRopeUI() {
+  document.getElementById('scoreA').textContent = scoreA;
+  document.getElementById('scoreB').textContent = scoreB;
+  const clamped = Math.max(-42, Math.min(42, ropePos * 8.4));
+  const knot = document.getElementById('ropeKnot');
+  knot.style.left = `calc(50% + ${clamped}%)`;
+  knot.textContent = ropePos < 0 ? `← ĐỘI A (${Math.abs(ropePos)})` : (ropePos > 0 ? `ĐỘI B (${ropePos}) →` : 'NÚT THẮT');
+}
+
+// Ghi nhận đội đang trả lời câu hỏi hiện tại
+function setTugTeam(team) {
+  selectedTugTeam = team;
+}
+
+// Chuyển ngay sang câu hỏi kế tiếp và hủy bộ đếm tự chuyển nếu đang chạy
+function nextTugQuestion() {
+  if (tugTimer) { clearTimeout(tugTimer); tugTimer = null; }
+  if (tugIdx < tugQuestions.length) {
+    tugIdx++;
+  }
+  renderTug();
+  if (tugIdx < tugQuestions.length && document.getElementById('autoRpsToggle')?.checked) {
+    startRpsRound(true);
+  }
+}
+
+// Hiển thị câu hỏi kéo co hiện tại hoặc tổng kết sau 5 câu
+function renderTug() {
+  if (tugTimer) { clearTimeout(tugTimer); tugTimer = null; }
+  const box = document.getElementById('tugQuestionBox');
+  syncRopeUI();
+  if (tugIdx >= tugQuestions.length) {
+    document.getElementById('tugStatus').textContent = `Hoàn thành ${tugQuestions.length} / ${tugQuestions.length} câu!`;
+    const winner = scoreA > scoreB
+      ? 'Đội A (Đỏ) kéo thắng!'
+      : (scoreB > scoreA ? 'Đội B (Xanh) kéo thắng!' : 'Hai đội giằng co cân bằng (Hòa)!');
+    const summaryText = `Tỉ số chung cuộc: Đội A ${scoreA} - ${scoreB} Đội B. Chúc mừng đội giành chiến thắng!`;
+    box.innerHTML = `<strong>Kết thúc kéo co (đủ ${tugQuestions.length} câu):</strong> ${winner} ${escapeHtml(summaryText)} Hãy bấm <em>Chuyển sang Bật/Tắt CSS (Bước 1B)</em> để tiếp tục!`;
+    showTugVictory(winner, summaryText);
+    return;
+  }
+  hideTugVictory();
+  const item = tugQuestions[tugIdx];
+  document.getElementById('tugStatus').textContent = `Câu ${tugIdx + 1} / ${tugQuestions.length}`;
+  box.innerHTML = `
+    <div style="font-weight:700; margin-bottom:8px;">${escapeHtml(item.q)}</div>
+    <div class="ctrl-row" style="margin-bottom:8px;">
+      <span class="tag" style="margin-left:0;">Đội trả lời:</span>
+      <label class="ctrl"><input type="radio" name="tugTeam" value="A" ${selectedTugTeam === 'A' ? 'checked' : ''} onchange="setTugTeam('A')"> Đội A (Đỏ)</label>
+      <label class="ctrl"><input type="radio" name="tugTeam" value="B" ${selectedTugTeam === 'B' ? 'checked' : ''} onchange="setTugTeam('B')"> Đội B (Xanh)</label>
+    </div>
+    <div class="opt-grid">
+      ${item.opts.map((o, idx) => `<button type="button" class="opt-btn" data-opt="${idx}" onclick="answerTug(${idx}, this)">${escapeHtml(o)}</button>`).join('')}
+    </div>
+    <div id="tugFeedback" style="margin-top:10px; font-weight:600; min-height:24px;"></div>
+  `;
+}
+
+// Xử lý lựa chọn đáp án, tính điểm kéo dây và phản hồi kết quả
+function answerTug(choice, btn) {
+  if (tugIdx >= tugQuestions.length) return;
+  if (tugTimer) { clearTimeout(tugTimer); tugTimer = null; }
+
+  const checkedRadio = document.querySelector('input[name="tugTeam"]:checked');
+  const team = checkedRadio ? checkedRadio.value : selectedTugTeam;
+  selectedTugTeam = team;
+
+  const item = tugQuestions[tugIdx];
+  const allBtns = Array.from(document.querySelectorAll('#tugQuestionBox .opt-btn'));
+  allBtns.forEach(b => { b.disabled = true; });
+
+  const fb = document.getElementById('tugFeedback');
+  const rightBtn = allBtns[item.ans];
+  const safeCorrectText = escapeHtml(item.opts[item.ans]);
+
+  if (choice === item.ans) {
+    btn.classList.add('correct');
+    if (team === 'A') { scoreA += 1; ropePos -= 1; }
+    else { scoreB += 1; ropePos += 1; }
+    syncRopeUI();
+    fb.innerHTML = `<span class="ok">Chính xác! Đội ${team} ghi +1 điểm và kéo nút thắt về phía mình!</span> <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem; margin-left:8px;" onclick="nextTugQuestion()">Câu tiếp theo →</button>`;
+  } else {
+    btn.classList.add('wrong');
+    if (rightBtn) rightBtn.classList.add('correct');
+    const otherTeam = team === 'A' ? 'B' : 'A';
+    if (otherTeam === 'A') { scoreA += 1; ropePos -= 1; }
+    else { scoreB += 1; ropePos += 1; }
+    syncRopeUI();
+    fb.innerHTML = `<span class="err">Chưa đúng! Đáp án đúng là "<em>${safeCorrectText}</em>". +1 điểm và lực kéo thuộc về Đội ${otherTeam}!</span> <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem; margin-left:8px;" onclick="nextTugQuestion()">Câu tiếp theo →</button>`;
+  }
+
+  tugTimer = setTimeout(() => {
+    tugIdx += 1;
+    renderTug();
+    if (tugIdx < tugQuestions.length && document.getElementById('autoRpsToggle')?.checked) {
+      startRpsRound(true);
+    }
+  }, 1500);
+}
+
+// Đặt lại toàn bộ trạng thái trò chơi kéo co về ban đầu
+function resetTug() {
+  if (tugTimer) { clearTimeout(tugTimer); tugTimer = null; }
+  if (rpsSpinTimer) { clearInterval(rpsSpinTimer); rpsSpinTimer = null; }
+  rpsSpinning = false;
+  const rpsBtn = document.getElementById('rpsBtn');
+  if (rpsBtn) rpsBtn.disabled = false;
+  document.getElementById('rpsBoxA')?.classList.remove('winner');
+  document.getElementById('rpsBoxB')?.classList.remove('winner');
+  document.getElementById('rpsHandA')?.classList.remove('flipping');
+  document.getElementById('rpsHandB')?.classList.remove('flipping');
+  document.getElementById('rpsStatus').textContent = 'Bấm "Oẳn tù tì" hoặc chuyển sang câu mới để chọn đội được quyền trả lời trước.';
+  hideTugVictory();
+  tugIdx = 0; scoreA = 0; scoreB = 0; ropePos = 0;
+  renderTug();
+  if (document.getElementById('autoRpsToggle')?.checked) {
+    startRpsRound(true);
+  }
+}
+
+// 01B. BẬT/TẮT CSS
+function toggleIntroCSS(on) {
+  const h = document.getElementById('introH');
+  const p = document.getElementById('introP');
+  const st = document.getElementById('introStatus');
+  const cd = document.getElementById('introCode');
+  if (on) {
+    h.style.color = '#c92a2a'; h.style.fontFamily = 'sans-serif'; h.style.textAlign = 'center'; h.style.textDecoration = 'underline';
+    p.style.color = '#123e40'; p.style.fontFamily = 'Georgia, serif'; p.style.fontStyle = 'italic'; p.style.textIndent = '2em'; p.style.lineHeight = '1.7';
+    st.textContent = 'Đang BẬT CSS';
+    cd.textContent = `h1 {\n  color: red;\n  font-family: sans-serif;\n  text-align: center;\n  text-decoration: underline;\n}\np {\n  font-family: Georgia, serif;\n  font-style: italic;\n  text-indent: 2em;\n  line-height: 1.7;\n}`;
+  } else {
+    h.removeAttribute('style'); h.style.marginTop = '0';
+    p.removeAttribute('style'); p.style.margin = '0';
+    st.textContent = 'Đang TẮT CSS';
+    cd.textContent = '/* Chưa áp dụng mẫu CSS */\n/* Trình duyệt hiển thị theo mặc định */';
+  }
+}
+
+// 02. KHÁM PHÁ & THỬ NGHIỆM
+function updateDemo() {
+  const fam = document.getElementById('fFam').value;
+  const size = document.getElementById('fSize').value + 'px';
+  const style = document.getElementById('fStyle').value;
+  const weight = document.getElementById('fWeight').value;
+  const color = document.getElementById('fColor').value;
+  const colorName = document.getElementById('fColor').selectedOptions[0].text;
+  const align = document.getElementById('tAlign').value;
+  const deco = document.getElementById('tDeco').value;
+  const indent = document.getElementById('tIndent').value;
+  const lh = document.getElementById('lHeight').value;
+  document.getElementById('fSizeVal').textContent = size;
+  const el = document.getElementById('demoText');
+  Object.assign(el.style, { fontFamily: fam, fontSize: size, fontStyle: style, fontWeight: weight, color: color, textAlign: align, textDecoration: deco, textIndent: indent, lineHeight: lh });
+  document.getElementById('demoCode').textContent = `p {\n  font-family: ${fam};\n  font-size: ${size};\n  font-style: ${style};\n  font-weight: ${weight};\n  color: ${colorName};\n  text-align: ${align};\n  text-decoration: ${deco};\n  text-indent: ${indent};\n  line-height: ${lh};\n}`;
+}
+
+function updateCascade() {
+  const cBody = document.getElementById('cBody').checked;
+  const cImp = document.getElementById('cH1Imp').checked;
+  const cLast = document.getElementById('cH1Last').checked;
+  const cStar = document.getElementById('cStar').checked;
+  const h1 = document.getElementById('casH1'), h2 = document.getElementById('casH2'), p = document.getElementById('casP');
+  let baseColor = cStar ? '#6c757d' : '#1c2c2c';
+  if (cBody) baseColor = '#1864ab';
+  h2.style.color = baseColor; p.style.color = baseColor;
+  let h1Color = baseColor, h1Align = 'left';
+  if (cImp) { h1Color = '#c92a2a'; h1Align = 'center'; }
+  if (cLast) { h1Color = '#2b8a3e'; if (!cImp) h1Align = 'left'; }
+  h1.style.color = h1Color; h1.style.textAlign = h1Align;
+  document.getElementById('cascadeNote').innerHTML = `<strong>Giải thích:</strong> h1 căn <strong>${h1Align}</strong>` + (cImp ? ' (<code>!important</code>)' : (cLast ? ' (quy tắc viết sau)' : '')) + `. Màu h2, p: <strong>${cBody ? 'blue (từ body)' : (cStar ? 'gray (từ *)' : 'mặc định')}</strong>.`;
+}
+
+// 03. MA TRẬN SẮC MÀU
+const matrixRowsRaw = [
+  "...................................................",
+  ".........H...H...AAA...PPPP...PPPP...Y...Y.........",
+  ".........H...H..A...A..P...P..P...P..Y...Y.........",
+  ".........H...H..A...A..P...P..P...P...Y.Y..........",
+  ".........HHHHH..AAAAA..PPPP...PPPP.....Y...........",
+  ".........H...H..A...A..P......P........Y...........",
+  ".........H...H..A...A..P......P........Y...........",
+  ".........H...H..A...A..P......P........Y...........",
+  "...................................................",
+  "N...N..EEEEE..W.....W....Y...Y..EEEEE...AAA...RRRR.",
+  "NN..N..E......W.....W....Y...Y..E......A...A..R...R",
+  "N.N.N..E......W.....W.....Y.Y...E......A...A..R...R",
+  "N..NN..EEEE...W..W..W......Y....EEEE...AAAAA..RRRR.",
+  "N...N..E......W.W.W.W......Y....E......A...A..R.R..",
+  "N...N..E......WW...WW......Y....E......A...A..R..R.",
+  "N...N..EEEEE..W.....W......Y....EEEEE..A...A..R...R",
+  "...................................................",
+  ".............222....000....222...77777.............",
+  "............2...2..0...0..2...2......7.............",
+  "................2..0..00......2.....7..............",
+  "..............22...0.0.0....22.....7...............",
+  ".............2.....00..0...2......7................",
+  "............2......0...0..2.......7................",
+  "............22222...000...22222...7................",
+  "...................................................",
+];
+const ROWS_M = 25, COLS_M = 51;
+
+const charQuestions = [
+  { char: 'H', color: '#e03131', q: "Mảnh 1: Nhóm phông chữ nào có nét gạch chân ở đầu/cuối nét?", opts: ["serif", "sans-serif", "monospace"], ans: 0 },
+  { char: 'A', color: '#e8590c', q: "Mảnh 2: Nhóm phông chữ nào không có nét gạch chân?", opts: ["serif", "sans-serif", "cursive"], ans: 1 },
+  { char: 'P', color: '#d9480f', q: "Mảnh 3: Nhóm phông chữ nào có độ rộng mọi kí tự bằng nhau?", opts: ["monospace", "fantasy", "serif"], ans: 0 },
+  { char: 'Y', color: '#2b8a3e', q: "Mảnh 4: Thuộc tính nào dùng để chọn phông chữ?", opts: ["font-family", "text-align", "text-indent"], ans: 0 },
+  { char: 'N', color: '#1971c2', q: "Mảnh 5: Thuộc tính nào quy định cỡ chữ?", opts: ["font-size", "font-weight", "line-height"], ans: 0 },
+  { char: 'E', color: '#0c8599', q: "Mảnh 6: Thuộc tính nào làm chữ in đậm?", opts: ["font-weight", "font-style", "text-decoration"], ans: 0 },
+  { char: 'W', color: '#5f3dc4', q: "Mảnh 7: Thuộc tính nào làm chữ in nghiêng?", opts: ["font-style", "text-indent", "color"], ans: 0 },
+  { char: 'R', color: '#9c36b5', q: "Mảnh 8: Thuộc tính nào dùng để gạch chân văn bản?", opts: ["text-decoration", "text-align", "font-family"], ans: 0 },
+  { char: '2', color: '#c2255c', q: "Mảnh 9: Thuộc tính nào dùng để căn lề văn bản?", opts: ["text-align", "font-size", "line-height"], ans: 0 },
+  { char: '0', color: '#2f9e44', q: "Mảnh 10: Thuộc tính text-indent dùng để làm gì?", opts: ["Thụt lề dòng đầu đoạn văn", "Đổi màu nền", "Tăng cỡ chữ"], ans: 0 },
+  { char: '7', color: '#1864ab', q: "Mảnh 11: Từ khóa nào có độ ưu tiên cao nhất trong CSS?", opts: ["* (dấu sao)", "inherit", "!important"], ans: 2 }
+];
+
+const colorByChar = {};
+charQuestions.forEach(item => { colorByChar[item.char] = item.color; });
+let unlockedChars = new Set();
+const faintPool = "BCDFGHJKLMNPQRSTVWXYZ";
+
+function buildMatrixBoard() {
+  const grid = document.getElementById('matrixGrid');
+  grid.innerHTML = '';
+  let idx = 0;
+  for (let r = 0; r < ROWS_M; r++) {
+    const line = matrixRowsRaw[r];
+    for (let c = 0; c < COLS_M; c++) {
+      const targetCh = line[c];
+      const cell = document.createElement('div');
+      cell.className = 'm-cell';
+      const decoy = faintPool[(idx * 7 + c * 3 + r) % faintPool.length];
+      idx++;
+      if (targetCh !== '.') {
+        cell.dataset.targetChar = targetCh;
+        cell.dataset.decoy = decoy;
+        cell.textContent = decoy;
+      } else {
+        cell.dataset.targetChar = '';
+        cell.textContent = decoy;
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function buildLegend() {
+  const bar = document.getElementById('legendBar');
+  bar.innerHTML = charQuestions.map((item, i) =>
+    `<span class="lg-chip" id="lg_${item.char}">Mảnh ${i + 1}: ?</span>`
+  ).join('');
+}
+
+function buildCharQuestions() {
+  const wrap = document.getElementById('matrixQuestions');
+  wrap.innerHTML = charQuestions.map((item, qi) => `
+    <div class="q-item">
+      <div class="q-title">${item.q}</div>
+      <div class="choice-row" id="cq_${qi}">
+        ${item.opts.map((o, oi) => `<button class="c-btn" onclick="pickCharAns(${qi}, ${oi}, this)">${o}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function pickCharAns(qi, oi, btn) {
+  const item = charQuestions[qi];
+  const btns = document.querySelectorAll(`#cq_${qi} .c-btn`);
+  if (oi === item.ans) {
+    btns.forEach(b => b.disabled = true);
+    btn.classList.add('picked-ok');
+    unlockedChars.add(item.char);
+    refreshMatrix();
+  } else {
+    btn.classList.add('picked-bad');
+    setTimeout(() => btn.classList.remove('picked-bad'), 550);
+  }
+}
+
+function refreshMatrix() {
+  document.querySelectorAll('.m-cell').forEach(cell => {
+    const ch = cell.dataset.targetChar;
+    if (ch && unlockedChars.has(ch)) {
+      cell.classList.add('lit');
+      cell.style.backgroundColor = colorByChar[ch];
+      cell.textContent = ch;
+    } else {
+      cell.classList.remove('lit');
+      cell.style.backgroundColor = '#ffffff';
+      if (ch) cell.textContent = cell.dataset.decoy;
+    }
+  });
+
+  charQuestions.forEach((item, i) => {
+    const chip = document.getElementById('lg_' + item.char);
+    if (unlockedChars.has(item.char)) {
+      chip.classList.add('done');
+      chip.style.backgroundColor = item.color;
+      chip.textContent = `Mảnh ${i + 1}: ${item.char}`;
+    } else {
+      chip.classList.remove('done');
+      chip.style.backgroundColor = '#f8f9fa';
+      chip.textContent = `Mảnh ${i + 1}: ?`;
+    }
+  });
+
+  document.getElementById('matrixProgress').textContent = `Đã giải: ${unlockedChars.size} / ${charQuestions.length} mảnh`;
+  const banner = document.getElementById('matrixBanner');
+  if (unlockedChars.size === charQuestions.length) {
+    const finalMsg = ['H','A','P','P','Y',' ','N','E','W',' ','Y','E','A','R',' ','2','0','2','7'].join('');
+    banner.textContent = `HOÀN TẤT GIẢI MÃ: ${finalMsg}!`;
+    banner.style.background = '#d3f9d8';
+    banner.style.borderColor = '#2b8a3e';
+    banner.style.color = '#1b4332';
+    document.getElementById('revealedBannerText').textContent = finalMsg;
+    triggerCelebration();
+  } else {
+    banner.textContent = `Thông điệp bí ẩn: Đã mở khóa ${unlockedChars.size} / ${charQuestions.length} mảnh ký tự`;
+  }
+}
+
+function resetMatrix() {
+  unlockedChars.clear();
+  stopFireworks();
+  stopChillMusic();
+  const banner = document.getElementById('matrixBanner');
+  banner.style.background = '#fff9db';
+  banner.style.borderColor = '#f59f00';
+  banner.style.color = '#7c2d12';
+  buildMatrixBoard();
+  buildLegend();
+  buildCharQuestions();
+  refreshMatrix();
+}
+
+const fwCanvas = document.getElementById('fireworksCanvas');
+const fwCtx = fwCanvas.getContext('2d');
+let fwParticles = [];
+let fwSpawners = [];
+let fwAnimId = null;
+let fwActive = false;
+
+function resizeFw() {
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+}
+const cardHTML1 = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thiệp Mục tiêu &amp; Khát vọng bứt phá</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="card-box">
+    <h1>MỤC TIÊU &amp; KHÁT VỌNG BỨT PHÁ 2027</h1>
+    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
+    <h2>Mục tiêu học tập &amp; rèn luyện</h2>
+    <p>Chủ động rèn luyện tư duy Tin học, thiết kế sản phẩm số hữu ích và duy trì thói quen tự học đều đặn mỗi ngày.</p>
+    <h2>Định hướng bản thân &amp; lời chúc</h2>
+    <p>Giữ nhịp sinh hoạt điều độ, rèn luyện thể lực và lan tỏa tinh thần tích cực, hợp tác cùng thầy cô và bạn bè.</p>
+  </div>
+</body>
+</html>`;
+
+const cardCSS1 = `body {
+  background: #fff9f0;
+  padding: 20px;
+  font-family: sans-serif;
+}
+.card-box {
+  max-width: 680px;
+  margin: 0 auto;
+  border: 2px solid #c92a2a;
+  border-radius: 12px;
+  padding: 18px 22px;
+  background: #ffffff;
+}
+h1 {
+  font-family: sans-serif;
+  font-size: 22px;
+  color: #c92a2a;
+  text-align: center;
+  margin-top: 0;
+}
+.subtitle {
+  text-align: center;
+  font-style: italic;
+  color: #b45309;
+}
+h2 {
+  font-family: sans-serif;
+  font-size: 17px;
+  color: #177866;
+}
+p {
+  font-family: sans-serif;
+  font-size: 16px;
+  text-indent: 2em;
+  line-height: 1.65;
+}`;
+
+const cardHTML2 = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thiệp Gieo mầm tri thức &amp; Bình an</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="card-box">
+    <h1>GIEO MẦM TRI THỨC &amp; BÌNH AN</h1>
+    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
+    <h2>Mục tiêu học tập &amp; rèn luyện</h2>
+    <p>Nâng cao kỹ năng trình bày trang web khoa học, tách bạch cấu trúc HTML và định dạng CSS rõ ràng, chuẩn xác.</p>
+    <h2>Định hướng bản thân &amp; lời chúc</h2>
+    <p>Dành thời gian ý nghĩa cho gia đình, trân trọng từng cơ hội học hỏi và giữ vững sự bình tĩnh, tự tin trên chặng đường mới.</p>
+  </div>
+</body>
+</html>`;
+
+const cardCSS2 = `body {
+  background: #eef6ff;
+  padding: 20px;
+  font-family: Georgia, serif;
+}
+.card-box {
+  max-width: 680px;
+  margin: 0 auto;
+  border: 2px solid #1864ab;
+  border-radius: 12px;
+  padding: 18px 22px;
+  background: #ffffff;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  color: #1864ab;
+  text-align: center;
+  text-decoration: underline;
+  margin-top: 0;
+}
+.subtitle {
+  text-align: center;
+  color: #5f3dc4;
+  font-weight: bold;
+}
+h2 {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  color: #5f3dc4;
+}
+p {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  text-align: justify;
+  text-indent: 2em;
+  line-height: 1.75;
+}`;
+
+let toastTimer = null;
+function showT4Toast(msg) {
+  const el = document.getElementById('t4Toast');
+  if (!el) return;
+  el.textContent = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.textContent = ''; }, 2600);
+}
+
+function syncPersonalInputsFromTemplate(num) {
+  const authorEl = document.getElementById('pAuthor');
+  const titleEl = document.getElementById('pTitle');
+  const studyEl = document.getElementById('pGoalStudy');
+  const lifeEl = document.getElementById('pGoalLife');
+  const fontEl = document.getElementById('pFont');
+  const colorEl = document.getElementById('pColor');
+  const alignEl = document.getElementById('pAlign');
+
+  if (num === 1) {
+    authorEl.value = 'Học sinh – Lớp 12A5';
+    titleEl.value = 'MỤC TIÊU & KHÁT VỌNG BỨT PHÁ 2027';
+    studyEl.value = 'Chủ động rèn luyện tư duy Tin học, thiết kế sản phẩm số hữu ích và duy trì thói quen tự học đều đặn mỗi ngày.';
+    lifeEl.value = 'Giữ nhịp sinh hoạt điều độ, rèn luyện thể lực và lan tỏa tinh thần tích cực, hợp tác cùng thầy cô và bạn bè.';
+    fontEl.value = 'sans-serif';
+    colorEl.value = '#c92a2a';
+    alignEl.value = 'center';
+  } else {
+    authorEl.value = 'Học sinh – Lớp 12A5';
+    titleEl.value = 'GIEO MẦM TRI THỨC & BÌNH AN';
+    studyEl.value = 'Nâng cao kỹ năng trình bày trang web khoa học, tách bạch cấu trúc HTML và định dạng CSS rõ ràng, chuẩn xác.';
+    lifeEl.value = 'Dành thời gian ý nghĩa cho gia đình, trân trọng từng cơ hội học hỏi và giữ vững sự bình tĩnh, tự tin trên chặng đường mới.';
+    fontEl.value = 'Georgia, serif';
+    colorEl.value = '#1864ab';
+    alignEl.value = 'center';
+  }
+}
+
+function loadCardTemplate(num) {
+  document.getElementById('htmlCardEditor').value = num === 1 ? cardHTML1 : cardHTML2;
+  document.getElementById('cssCardEditor').value = num === 1 ? cardCSS1 : cardCSS2;
+  const b1 = document.getElementById('btnTpl1');
+  const b2 = document.getElementById('btnTpl2');
+  if (b1 && b2) {
+    b1.className = num === 1 ? 'btn' : 'btn outline';
+    b2.className = num === 2 ? 'btn' : 'btn outline';
+  }
+  syncPersonalInputsFromTemplate(num);
+  applyCard();
+  showT4Toast(`Đã nạp Mẫu ${num}.`);
+}
+
+function quickTuneCardCSS() {
+  const fontVal = document.getElementById('pFont').value;
+  const colorVal = document.getElementById('pColor').value;
+  const alignVal = document.getElementById('pAlign').value;
+  let css = document.getElementById('cssCardEditor').value;
+
+  css = css.replace(/(font-family\s*:\s*)[^;]+;/g, `$1${fontVal};`);
+  css = css.replace(/(\.card-box\s*\{[\s\S]*?border\s*:\s*2px solid\s*)#[0-9a-fA-F]{3,6}([^;]*;)/, `$1${colorVal}$2`);
+  css = css.replace(/(h1\s*\{[\s\S]*?color\s*:\s*)#[0-9a-fA-F]{3,6}(;)/, `$1${colorVal}$2`);
+  css = css.replace(/(h1\s*\{[\s\S]*?text-align\s*:\s*)[^;]+(;)/, `$1${alignVal}$2`);
+
+  document.getElementById('cssCardEditor').value = css;
+  applyCard();
+}
+
+function applyPersonalizationToCode() {
+  const author = escapeHtml((document.getElementById('pAuthor').value || 'Học sinh').trim());
+  const title = escapeHtml((document.getElementById('pTitle').value || 'THIỆP MỤC TIÊU NĂM MỚI').trim());
+  const study = escapeHtml((document.getElementById('pGoalStudy').value || '').trim());
+  const life = escapeHtml((document.getElementById('pGoalLife').value || '').trim());
+
+  let html = document.getElementById('htmlCardEditor').value;
+  html = html.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${title}</h1>`);
+  html = html.replace(/<p class="subtitle">[\s\S]*?<\/p>/, `<p class="subtitle">Người lập thiệp: <strong>${author}</strong></p>`);
+
+  const pMatches = [...html.matchAll(/<p>[\s\S]*?<\/p>/g)];
+  if (pMatches.length >= 2) {
+    if (study) html = html.replace(pMatches[0][0], `<p>${study}</p>`);
+    if (life) html = html.replace(pMatches[1][0], `<p>${life}</p>`);
+  }
+
+  document.getElementById('htmlCardEditor').value = html;
+  quickTuneCardCSS();
+  showT4Toast('Đã cập nhật nội dung cá nhân hóa vào mã index.html!');
+}
+
+function buildCardDocument() {
+  const rawHtml = document.getElementById('htmlCardEditor').value;
+  const css = document.getElementById('cssCardEditor').value;
+  const bodyMatch = rawHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  const bodyContent = bodyMatch ? bodyMatch[1] : rawHtml;
+  const hasLink = /<link[^>]+href=["']styles\.css["'][^>]*>/i.test(rawHtml);
+  const linkNote = hasLink
+    ? '<!-- Đã khai báo <link rel="stylesheet" href="styles.css"> trong index.html -->'
+    : '<!-- Lưu ý: Nên thêm <link rel="stylesheet" href="styles.css"> vào <head> của index.html -->';
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Xem trước thiệp</title>${linkNote}<style>${css}</style></head><body>${bodyContent}</body></html>`;
+}
+
+function applyCard() {
+  const iframe = document.getElementById('cardLiveFrame');
+  iframe.srcdoc = buildCardDocument();
+}
+
+function copyTextFromEl(textareaId, doneMsg) {
+  const ta = document.getElementById(textareaId);
+  if (!ta) return;
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  try {
+    document.execCommand('copy');
+    showT4Toast(doneMsg);
+  } catch (e) {
+    showT4Toast('Hãy nhấn Ctrl+C (hoặc Cmd+C) để sao chép.');
+  }
+}
+
+function downloadSingleFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  showT4Toast(`Đã tải tệp ${filename}.`);
+}
+
+function copySubmitLink() {
+  const linkText = 'https://forms.gle/tH1PJ9dDn9LoPTuS9';
+  const helper = document.createElement('input');
+  helper.value = linkText;
+  document.body.appendChild(helper);
+  helper.select();
+  try {
+    document.execCommand('copy');
+    showT4Toast('Đã sao chép link nộp bài!');
+  } catch (e) {
+    showT4Toast(linkText);
+  }
+  document.body.removeChild(helper);
+}
+
+function downloadCard() {
+  downloadSingleFile('index.html', document.getElementById('htmlCardEditor').value, 'text/html;charset=utf-8');
+}
+
+renderTug();
+if (document.getElementById('autoRpsToggle')?.checked) {
+  startRpsRound(true);
+}
+updateDemo();
+updateCascade();
+buildMatrixBoard();
+buildLegend();
+buildCharQuestions();
+refreshMatrix();
+loadCardTemplate(1);
+</script>
+</body>
+</html>
