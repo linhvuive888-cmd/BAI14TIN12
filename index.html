@@ -1426,7 +1426,7 @@ function showTab(id, btn) {
   btn.classList.add('active');
 
   if (id === 't3') {
-    ensureTab3Ready();
+    ensureTab3Ready(true);
   } else if (id === 't4') {
     ensureTab4Ready();
   }
@@ -1698,18 +1698,24 @@ function nextTugQuestion() {
   }
   updateNavLocks();
 // Đảm bảo Tab 3 luôn hiển thị sẵn ma trận & 11 câu hỏi khi người học mở sang
-function ensureTab3Ready() {
+function ensureTab3Ready(shuffleIfUnanswered = false) {
   const grid = document.getElementById('matrixGrid');
   const qWrap = document.getElementById('matrixQuestions');
   const hasGrid = grid && grid.children.length > 0;
   const hasQ = qWrap && qWrap.children.length > 0;
-  if (!hasGrid || !hasQ) {
-    if (unlockedChars.size === 0 && (!displayOrder || displayOrder.length === 0)) {
-      shuffleDisplayOrder();
-    }
+  const shouldShuffle = (shuffleIfUnanswered && unlockedChars.size === 0) ||
+    (!hasGrid || !hasQ) && (unlockedChars.size === 0 && (!displayOrder || displayOrder.length === 0));
+
+  if (shouldShuffle) {
+    shuffleDisplayOrder();
+  }
+
+  if (!hasGrid || !hasQ || shouldShuffle) {
     buildMatrixBoard();
     buildLegend();
     buildCharQuestions();
+    refreshMatrix();
+  } else {
     refreshMatrix();
   }
 }
@@ -1721,9 +1727,12 @@ function ensureTab4Ready() {
   const iframe = document.getElementById('cardLiveFrame');
   const hasCss = cssTa && cssTa.value.trim().length > 0;
   const hasHtml = htmlTa && htmlTa.value.trim().length > 0;
-  if (!hasCss || !hasHtml) {
+  const hasStylesheetLink = hasHtml && /<link[^>]+href=["']styles\.css["'][^>]*>/i.test(htmlTa.value);
+
+  if (!hasCss || !hasHtml || !hasStylesheetLink) {
     loadCardTemplate(1);
-document.getElementById('t4Toast').textContent = '';
+    const toastEl = document.getElementById('t4Toast');
+    if (toastEl) toastEl.textContent = '';
   } else if (iframe && !iframe.srcdoc) {
     applyCard();
   }
