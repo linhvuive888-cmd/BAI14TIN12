@@ -1098,20 +1098,20 @@ p {
     </div>
   </section>
 
-  <!-- TAB 3: LUYỆN TẬP - MA TRẬN SẮC MÀU (ẨN THÔNG ĐIỆP BAN ĐẦU) -->
+  <!-- TAB 3: LUYỆN TẬP - MA TRẬN SẮC MÀU (THÔNG ĐIỆP BÍ ẨN) -->
   <section id="t3" class="tab">
     <div class="card">
-      <h2>Luyện tập: Ma trận sắc màu – Giải mã 11 mảnh ghép bí ẩn</h2>
-      <p>Có <strong>11 câu hỏi</strong> tương ứng <strong>11 mảnh ký tự</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu mảnh ký tự đó; hoàn thành đủ 11 câu sẽ bung pháo hoa và mở giai điệu ăn mừng!</p>
+      <h2>Luyện tập: Ma trận sắc màu – Giải mã thông điệp bí ẩn</h2>
+      <p>Có <strong>11 câu hỏi</strong> tương ứng <strong>11 chữ cái</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu chữ cái đó; hoàn thành đủ 11 câu để hoàn thiện thông điệp bí ẩn!</p>
       <div class="ctrl-row">
-        <span id="matrixProgress" class="tag">Đã giải: 0 / 11 mảnh</span>
+        <span id="matrixProgress" class="tag">Đã giải: 0 / 11 câu hỏi</span>
         <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
-        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Happy New Year: Đang bật</button>
+        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Chúc mừng: Đang bật</button>
         <button class="btn outline" onclick="stopFireworks()">Tắt pháo hoa</button>
       </div>
       <div class="matrix-layout">
         <div>
-          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng mảnh ký tự!</div>
+          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng chữ cái!</div>
           <div class="legend-bar" id="legendBar"></div>
           <div class="matrix-scroll">
             <div class="matrix-grid" id="matrixGrid"></div>
@@ -1267,10 +1267,10 @@ p {
 <!-- Modal chúc mừng hoàn thành 11 câu + pháo hoa + nhạc chill -->
 <div class="modal-backdrop" id="winModal">
   <div class="modal-box">
-    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 MẢNH!</h2>
+    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 CHỮ CÁI!</h2>
     <p>Chúc mừng em đã hoàn thành bức tranh ma trận sắc màu:</p>
     <div id="revealedBannerText" style="font-size:1.3rem; font-weight:800; color:#c92a2a; margin:8px 0;"></div>
-    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát trực tiếp cùng lớp!</p>
+    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Chúc mừng</strong> đang phát trực tiếp cùng lớp!</p>
     <div class="ctrl-row" style="justify-content:center; margin-top:10px;">
       <button class="btn outline" onclick="toggleChillMusic()">Bật / Tắt giai điệu</button>
       <button class="btn" onclick="closeWinModal()">Đóng hộp thoại (giữ pháo hoa)</button>
