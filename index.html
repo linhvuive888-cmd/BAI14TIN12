@@ -360,6 +360,111 @@
     100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
   }
 
+  /* CSS bổ sung riêng cho Tab 02: 4 Trạm Khám phá & Chế độ Hòa nhập */
+  .t2-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #eef6f4;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .t2-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .t2-progress-bar {
+    width: 160px;
+    height: 12px;
+    background: #d8e5e2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .t2-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .inclusive-panel {
+    display: none;
+    background: #fff9db;
+    border: 2px solid #e67700;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+  }
+  .inclusive-panel.active { display: block; }
+  .inclusive-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .inc-box {
+    background: #fff;
+    border: 2px dashed #ced4da;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .inc-box.after {
+    border-style: solid;
+    border-color: #2b8a3e;
+  }
+  .station-badge {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .station-badge.done { background: #2b8a3e; }
+  .mission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .mission-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fbfa;
+    transition: all 0.2s ease;
+  }
+  .mission-card.done {
+    border-color: #2b8a3e;
+    background: #ebfbee;
+  }
+  .baseline-guides {
+    position: relative;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: rgba(23, 120, 102, 0.12);
+    background-image:
+      linear-gradient(to bottom, transparent calc(var(--base-px, 21px) - 1px), rgba(201, 42, 42, 0.85) calc(var(--base-px, 21px) - 1px), rgba(201, 42, 42, 0.85) calc(var(--base-px, 21px) + 1px), transparent calc(var(--base-px, 21px) + 1px)),
+      linear-gradient(to bottom, rgba(23, 120, 102, 0.45) 0px, rgba(23, 120, 102, 0.45) 1.5px, transparent 1.5px);
+    background-size: 100% var(--lh-px, 27px);
+    background-repeat: repeat-y;
+  }
+  .mini-quiz {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fafcfb;
+    margin-top: 10px;
+  }
+
   /* Color Matrix (ẩn thông điệp ban đầu, mở dần 11 mảnh) */
   .matrix-layout {
     display: grid;
@@ -700,7 +805,7 @@
 
       <div class="ctrl-row" style="margin-top:10px;">
         <button type="button" class="btn outline" onclick="resetTug()">Chơi lại kéo co</button>
-        <button type="button" class="btn" onclick="goStep1B()">Chuyển sang Bật/Tắt CSS (Bước 1B) →</button>
+        <button type="button" class="btn" onclick="goStep1B()">Chuyển sang Bật/Tắt CSS (Phần 1B) →</button>
       </div>
     </div>
 
@@ -723,10 +828,91 @@
     </div>
   </section>
 
-  <!-- TAB 2: KHÁM PHÁ & THỬ NGHIỆM -->
+  <!-- TAB 2: KHÁM PHÁ & THỬ NGHIỆM (4 TRẠM + CHẾ ĐỘ HÒA NHẬP) -->
   <section id="t2" class="tab">
+    <div class="t2-topbar">
+      <div class="t2-progress-wrap">
+        <strong style="color:var(--teal);">Tiến độ khám phá:</strong>
+        <div class="t2-progress-bar"><div class="t2-progress-fill" id="t2ProgressFill"></div></div>
+        <span id="t2ProgressText" class="tag" style="margin-left:0;">0 / 4 trạm hoàn thành</span>
+      </div>
+      <div class="ctrl-row" style="margin-bottom:0; gap:8px;">
+        <span id="badgeS1" class="station-badge">Trạm 1</span>
+        <span id="badgeS2" class="station-badge">Trạm 2</span>
+        <span id="badgeS3" class="station-badge">Trạm 3</span>
+        <span id="badgeS4" class="station-badge">Trạm 4</span>
+        <button type="button" class="btn gold" id="btnInclusiveMode" onclick="toggleInclusiveMode()">Bật Chế độ Hòa nhập (Dễ đọc)</button>
+      </div>
+    </div>
+
+    <!-- Chế độ Hòa nhập (Dễ đọc) dành cho học sinh khuyết tật -->
+    <div class="inclusive-panel" id="inclusivePanel">
+      <h2 style="margin:0 0 8px; color:#8c2d00; border-left:4px solid #e67700; padding-left:10px;">Chế độ Hòa nhập (Dễ đọc) – 3 thuộc tính CSS cốt lõi</h2>
+      <p style="margin:0 0 10px;">Em hãy bấm thử <strong>Màu chữ</strong>, <strong>Cỡ chữ</strong> và <strong>Căn lề</strong> để thấy văn bản trở nên rõ ràng, dễ đọc hơn:</p>
+      <div class="ctrl-row">
+        <label class="ctrl">1. Màu chữ (<code>color</code>):
+          <select id="incColor" onchange="updateInclusiveDemo()">
+            <option value="#1864ab">Xanh dương (blue)</option>
+            <option value="#c92a2a">Đỏ đô (red)</option>
+            <option value="#2b8a3e">Xanh lá (green)</option>
+            <option value="#1c2c2c">Đen (black)</option>
+          </select>
+        </label>
+        <label class="ctrl">2. Cỡ chữ (<code>font-size</code>):
+          <select id="incSize" onchange="updateInclusiveDemo()">
+            <option value="24px">Lớn, dễ đọc (24px)</option>
+            <option value="28px">Rất lớn (28px)</option>
+            <option value="20px">Vừa (20px)</option>
+          </select>
+        </label>
+        <label class="ctrl">3. Căn lề (<code>text-align</code>):
+          <select id="incAlign" onchange="updateInclusiveDemo()">
+            <option value="center">Căn giữa (center)</option>
+            <option value="left">Căn trái (left)</option>
+            <option value="right">Căn phải (right)</option>
+          </select>
+        </label>
+      </div>
+      <div class="inclusive-compare">
+        <div class="inc-box">
+          <div style="font-size:0.82rem; font-weight:700; color:#6c757d; margin-bottom:6px;">TRƯỚC khi định dạng CSS:</div>
+          <p style="margin:0; font-size:14px; color:#333; text-align:left; font-family:serif;">Học tốt Tin học giúp em sáng tạo và làm chủ công nghệ mỗi ngày.</p>
+        </div>
+        <div class="inc-box after">
+          <div style="font-size:0.82rem; font-weight:700; color:#2b8a3e; margin-bottom:6px;">SAU khi định dạng CSS:</div>
+          <p id="incAfterText" style="margin:0; font-weight:700;">Học tốt Tin học giúp em sáng tạo và làm chủ công nghệ mỗi ngày.</p>
+        </div>
+      </div>
+      <div class="note" id="incExplain" style="margin-top:10px; background:#fff; border-left-color:#e67700;"></div>
+    </div>
+
+    <!-- TRẠM 1 -->
     <div class="card">
-      <h2>1. Thử nghiệm trực tiếp các thuộc tính định dạng văn bản CSS</h2>
+      <h2><span class="station-badge">Trạm 1</span>Phòng thí nghiệm Phông chữ, Màu &amp; Dòng (SGK Mục 1)</h2>
+      <h3 style="margin-top:8px; margin-bottom:6px;">3 Thử thách tự động (Mission Cards) – Hoàn thành ít nhất 1 để qua Trạm 1 (khuyến khích làm đủ 3):</h3>
+      <div class="mission-grid">
+        <div class="mission-card" id="mCard1">
+          <div style="font-size:0.88rem; margin-bottom:6px;"><strong>Thử thách 1:</strong> Chỉnh chữ màu <code>blue</code>, phông <code>sans-serif</code>, cỡ <code>20px</code>.</div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <button type="button" class="btn outline" style="padding:4px 10px; font-size:0.82rem;" onclick="checkMission(1)">Kiểm tra</button>
+            <span id="mStatus1" style="font-size:0.84rem; font-weight:700;"></span>
+          </div>
+        </div>
+        <div class="mission-card" id="mCard2">
+          <div style="font-size:0.88rem; margin-bottom:6px;"><strong>Thử thách 2:</strong> Chỉnh căn đều (<code>justify</code>), thụt đầu dòng <code>2em</code>, <code>line-height: 2</code>.</div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <button type="button" class="btn outline" style="padding:4px 10px; font-size:0.82rem;" onclick="checkMission(2)">Kiểm tra</button>
+            <span id="mStatus2" style="font-size:0.84rem; font-weight:700;"></span>
+          </div>
+        </div>
+        <div class="mission-card" id="mCard3">
+          <div style="font-size:0.88rem; margin-bottom:6px;"><strong>Thử thách 3 (Hòa nhập):</strong> Chỉnh ngay trên <strong>bộ điều khiển Trạm 1 bên dưới</strong>: đổi <code>color</code> (không phải <code>black</code>), kéo <code>font-size</code> <code>≥ 22px</code>, chọn <code>text-align: center</code>.</div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <button type="button" class="btn outline" style="padding:4px 10px; font-size:0.82rem;" onclick="checkMission(3)">Kiểm tra</button>
+            <span id="mStatus3" style="font-size:0.84rem; font-weight:700;"></span>
+          </div>
+        </div>
+      </div>
       <div class="ctrl-row">
         <label class="ctrl">font-family:
           <select id="fFam" onchange="updateDemo()">
@@ -795,21 +981,62 @@
             <option value="2">2</option>
           </select>
         </label>
+        <label class="ctrl">
+          <input type="checkbox" id="toggleBaseline" onchange="updateDemo()"> Minh họa đường cơ sở (baseline) &amp; line-height
+        </label>
       </div>
       <div class="grid-2">
         <div class="preview-box">
           <p id="demoText" style="margin:0;">Chúc mỗi ngày mới đều là một khởi đầu đầy năng lượng, bình an và sáng tạo.</p>
+          <div id="baselineLegend" style="display:none; font-size:0.8rem; color:#495057; margin-top:8px;">
+            <span style="color:#c92a2a; font-weight:700;">— Đường đỏ:</span> đường cơ sở (baseline) | <span style="color:var(--accent); font-weight:700;">■ Nền xanh nhạt &amp; vạch trên:</span> chiều cao dòng (line-height).
+          </div>
         </div>
         <div class="code-pill" id="demoCode"></div>
       </div>
+      <div class="note" style="font-size:0.85rem;">
+        <strong>Ghi nhớ SGK tr. 76–77:</strong> Với <code>font-family</code>, có thể liệt kê nhiều phông theo thứ tự ưu tiên, tên phông có dấu cách đặt trong dấu nháy kép (ví dụ: <code>Times, "Times New Roman", serif</code>). Với <code>font-weight</code>, ngoài <code>normal</code>/<code>bold</code> có thể đặt số <code>100, 200, ..., 900</code> (từ 500 trở lên là chữ đậm).
+      </div>
+
+
     </div>
 
+    <!-- TRẠM 2 -->
     <div class="card">
-      <h2>2. Tính kế thừa và Thứ tự ưu tiên (*, cascading, !important)</h2>
+      <h2><span class="station-badge">Trạm 2</span>Thực hành đọc hiểu &amp; kiểm tra nhanh (SGK trang 79)</h2>
+      <div class="mini-quiz">
+        <div style="font-weight:700; margin-bottom:6px;">Câu 1 (SGK tr. 79): Giải thích tác dụng của mẫu CSS sau:</div>
+        <div class="code-pill" style="margin-bottom:8px;">h1 { color: red; text-align: center; }
+p  { text-align: justify; }</div>
+        <div class="opt-grid">
+          <button type="button" class="opt-btn" onclick="answerS2Q1(0, this)">A. Tiêu đề h1 màu đỏ, căn giữa; đoạn văn p căn đều hai bên.</button>
+          <button type="button" class="opt-btn" onclick="answerS2Q1(1, this)">B. Tiêu đề h1 màu xanh, căn trái; đoạn văn p căn giữa.</button>
+          <button type="button" class="opt-btn" onclick="answerS2Q1(2, this)">C. Cả h1 và p đều màu đỏ, căn đều hai bên.</button>
+        </div>
+        <div id="s2q1Feedback" style="margin-top:8px; font-size:0.88rem; font-weight:600;"></div>
+      </div>
+
+      <div class="mini-quiz">
+        <div style="font-weight:700; margin-bottom:6px;">Câu 2 (SGK tr. 79): Kiểm tra tác dụng của <code>body { color: blue; }</code> lên các thẻ con:</div>
+        <div class="ctrl-row">
+          <button type="button" class="btn" onclick="runS2BodyDemo(true)">Chạy thử body { color: blue; }</button>
+          <button type="button" class="btn outline" onclick="runS2BodyDemo(false)">Đặt lại mặc định</button>
+        </div>
+        <div class="preview-box" id="s2BodyPreview" style="min-height:80px;">
+          <h4 style="margin:0 0 6px;">Tiêu đề con (h4)</h4>
+          <p style="margin:0;">Đoạn văn bản con (p) nằm bên trong thẻ body.</p>
+        </div>
+        <div id="s2q2Feedback" style="margin-top:8px; font-size:0.88rem; font-weight:600;"></div>
+      </div>
+    </div>
+
+    <!-- TRẠM 3 -->
+    <div class="card">
+      <h2><span class="station-badge">Trạm 3</span>Đấu trường Kế thừa &amp; Thứ tự ưu tiên (SGK Mục 2)</h2>
       <div class="ctrl-row">
         <label class="ctrl"><input type="checkbox" id="cBody" checked onchange="updateCascade()"> body { color: blue; }</label>
-        <label class="ctrl"><input type="checkbox" id="cH1Imp" checked onchange="updateCascade()"> h1 { text-align: center !important; color: red; }</label>
-        <label class="ctrl"><input type="checkbox" id="cH1Last" checked onchange="updateCascade()"> h1 { text-align: left; color: green; }</label>
+        <label class="ctrl"><input type="checkbox" id="cH1Imp" checked onchange="handleH1RuleChange('imp')"> h1 { text-align: center !important; color: red; }</label>
+        <label class="ctrl"><input type="checkbox" id="cH1Last" checked onchange="handleH1RuleChange('last')"> h1 { text-align: left; color: green; }</label>
         <label class="ctrl"><input type="checkbox" id="cStar" checked onchange="updateCascade()"> * { color: gray; }</label>
       </div>
       <div class="preview-box">
@@ -818,6 +1045,56 @@
         <p id="casP" style="margin:0;">Đoạn văn kế thừa định dạng từ phần tử cha trong cây HTML.</p>
       </div>
       <div class="note" id="cascadeNote"></div>
+
+      <h3 style="margin-top:14px;">2 câu hỏi dự đoán nhanh (SGK trang 81):</h3>
+      <div class="mini-quiz">
+        <div style="font-weight:700; margin-bottom:6px;">Dự đoán 1: Với <code>body { font-family: sans-serif; }</code>, toàn bộ văn bản trang web sẽ mặc định có phông <em>có chân</em>, đúng hay sai?</div>
+        <div class="ctrl-row" style="margin-bottom:0;">
+          <button type="button" class="opt-btn" onclick="answerS3Pred(1, 'dung', this)">Đúng</button>
+          <button type="button" class="opt-btn" onclick="answerS3Pred(1, 'sai', this)">Sai (sans-serif là không chân)</button>
+        </div>
+        <div id="s3p1Feedback" style="margin-top:6px; font-size:0.86rem; font-weight:600;"></div>
+      </div>
+      <div class="mini-quiz">
+        <div style="font-weight:700; margin-bottom:6px;">Dự đoán 2: Nếu có <code>h1 { text-align: center !important; }</code> viết trước và <code>h1 { text-align: left; }</code> viết sau, thẻ <code>h1</code> sẽ căn lề nào?</div>
+        <div class="ctrl-row" style="margin-bottom:0;">
+          <button type="button" class="opt-btn" onclick="answerS3Pred(2, 'center', this)">Căn giữa (center)</button>
+          <button type="button" class="opt-btn" onclick="answerS3Pred(2, 'left', this)">Căn trái (left)</button>
+        </div>
+        <div id="s3p2Feedback" style="margin-top:6px; font-size:0.86rem; font-weight:600;"></div>
+      </div>
+    </div>
+
+    <!-- TRẠM 4 -->
+    <div class="card">
+      <h2><span class="station-badge">Trạm 4</span>Thử thách “Bác sĩ CSS” (Năng lực số 3.4NC1a)</h2>
+      <p>Đoạn mã CSS dưới đây đang bị <strong>2 lỗi cú pháp/tên thuộc tính</strong>. Em hãy sửa trực tiếp trong ô mã để tiêu đề <code>h1</code> căn giữa, màu đỏ và đoạn <code>p</code> thụt lề đầu dòng <code>2em</code>.</p>
+      <div class="grid-2">
+        <div>
+          <textarea id="doctorEditor" class="editor" style="min-height:165px;">h1 {
+  color: red
+  line-align: center;
+}
+p {
+  text-indent: 2em;
+}</textarea>
+          <div class="ctrl-row" style="margin-top:8px;">
+            <button type="button" class="btn" onclick="checkDoctorCSS()">Kiểm tra mã</button>
+            <button type="button" class="btn outline" onclick="toggleDoctorHint()">Gợi ý</button>
+            <button type="button" class="btn outline" onclick="resetDoctorCSS()">Đặt lại mã lỗi</button>
+          </div>
+          <div id="doctorHint" class="note" style="display:none; font-size:0.86rem;">
+            <strong>Gợi ý:</strong> (1) Sau giá trị <code>red</code> cần dấu chấm phẩy <code>;</code>. (2) Thuộc tính căn lề đúng trong CSS là <code>text-align</code> (không phải <code>line-align</code>).
+          </div>
+        </div>
+        <div>
+          <div class="preview-box" id="doctorPreview" style="min-height:165px;">
+            <h3 id="docH1" style="margin-top:0;">Tiêu đề thử nghiệm</h3>
+            <p id="docP" style="margin:0;">Đoạn văn mẫu dùng để kiểm tra kết quả sau khi em sửa đúng 2 lỗi cú pháp CSS.</p>
+          </div>
+          <div id="doctorFeedback" class="note" style="margin-top:8px;">Trạng thái: Chưa kiểm tra mã.</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -825,7 +1102,7 @@
   <section id="t3" class="tab">
     <div class="card">
       <h2>Luyện tập: Ma trận sắc màu – Giải mã 11 mảnh ghép bí ẩn</h2>
-      <p>Ban đầu ma trận chỉ là các chữ cái mờ. Có <strong>11 câu hỏi</strong> tương ứng <strong>11 mảnh ký tự</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu mảnh ký tự đó; hoàn thành đủ 11 câu sẽ bung pháo hoa và mở giai điệu ăn mừng!</p>
+      <p>Có <strong>11 câu hỏi</strong> tương ứng <strong>11 mảnh ký tự</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu mảnh ký tự đó; hoàn thành đủ 11 câu sẽ bung pháo hoa và mở giai điệu ăn mừng!</p>
       <div class="ctrl-row">
         <span id="matrixProgress" class="tag">Đã giải: 0 / 11 mảnh</span>
         <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
@@ -1075,6 +1352,7 @@ let selectedTugTeam = 'A';
 let rpsSpinTimer = null;
 let rpsSpinning = false;
 let applauseMuted = false;
+let audioCtx = null;
 
 const rpsChoices = [
   { key: 'rock', label: 'Búa', icon: '✊' },
@@ -1405,10 +1683,57 @@ function toggleIntroCSS(on) {
   }
 }
 
-// 02. KHÁM PHÁ & THỬ NGHIỆM
+// 02. KHÁM PHÁ & THỬ NGHIỆM (4 TRẠM + CHẾ ĐỘ HÒA NHẬP)
+const t2StationsDone = { s1: false, s2: false, s3: false, s4: false };
+const s1MissionsDone = { 1: false, 2: false, 3: false };
+const s2PartsDone = { q1: false, q2: false };
+const s3PartsDone = { p1: false, p2: false };
+
+function updateT2Progress() {
+  const doneCount = Object.values(t2StationsDone).filter(Boolean).length;
+  const pct = (doneCount / 4) * 100;
+  const fill = document.getElementById('t2ProgressFill');
+  const txt = document.getElementById('t2ProgressText');
+  if (fill) fill.style.width = `${pct}%`;
+  if (txt) txt.textContent = `${doneCount} / 4 trạm hoàn thành`;
+  ['s1', 's2', 's3', 's4'].forEach((k, idx) => {
+    const b = document.getElementById(`badgeS${idx + 1}`);
+    if (b) {
+      if (t2StationsDone[k]) {
+        b.classList.add('done');
+        b.textContent = `Trạm ${idx + 1} ✓`;
+      } else {
+        b.classList.remove('done');
+        b.textContent = `Trạm ${idx + 1}`;
+      }
+    }
+  });
+}
+
+function toggleInclusiveMode() {
+  const panel = document.getElementById('inclusivePanel');
+  const btn = document.getElementById('btnInclusiveMode');
+  const isOpen = panel.classList.toggle('active');
+  btn.textContent = isOpen ? 'Tắt Chế độ Hòa nhập (Dễ đọc)' : 'Bật Chế độ Hòa nhập (Dễ đọc)';
+  if (isOpen) updateInclusiveDemo();
+}
+
+function updateInclusiveDemo() {
+  const color = document.getElementById('incColor').value;
+  const colorText = document.getElementById('incColor').selectedOptions[0].text;
+  const size = document.getElementById('incSize').value;
+  const align = document.getElementById('incAlign').value;
+  const after = document.getElementById('incAfterText');
+  after.style.color = color;
+  after.style.fontSize = size;
+  after.style.textAlign = align;
+  document.getElementById('incExplain').innerHTML = `<strong>Nhận xét:</strong> Em vừa dùng CSS đổi màu sang <strong>${colorText}</strong>, tăng cỡ chữ lên <strong>${size}</strong> và căn lề <strong>${align}</strong>. So với khung TRƯỚC, văn bản ở khung SAU rõ ràng và dễ đọc hơn!`;
+}
+
 function updateDemo() {
   const fam = document.getElementById('fFam').value;
-  const size = document.getElementById('fSize').value + 'px';
+  const sizeNum = parseInt(document.getElementById('fSize').value, 10);
+  const size = sizeNum + 'px';
   const style = document.getElementById('fStyle').value;
   const weight = document.getElementById('fWeight').value;
   const color = document.getElementById('fColor').value;
@@ -1416,11 +1741,91 @@ function updateDemo() {
   const align = document.getElementById('tAlign').value;
   const deco = document.getElementById('tDeco').value;
   const indent = document.getElementById('tIndent').value;
-  const lh = document.getElementById('lHeight').value;
+  const lh = parseFloat(document.getElementById('lHeight').value);
+  const showBase = document.getElementById('toggleBaseline')?.checked;
   document.getElementById('fSizeVal').textContent = size;
   const el = document.getElementById('demoText');
-  Object.assign(el.style, { fontFamily: fam, fontSize: size, fontStyle: style, fontWeight: weight, color: color, textAlign: align, textDecoration: deco, textIndent: indent, lineHeight: lh });
+  Object.assign(el.style, { fontFamily: fam, fontSize: size, fontStyle: style, fontWeight: weight, color: color, textAlign: align, textDecoration: deco, textIndent: indent, lineHeight: String(lh) });
+  const legend = document.getElementById('baselineLegend');
+  if (showBase) {
+    const lhPx = Math.round(sizeNum * lh);
+    const basePx = Math.round(lhPx * 0.78);
+    el.classList.add('baseline-guides');
+    el.style.setProperty('--lh-px', `${lhPx}px`);
+    el.style.setProperty('--base-px', `${basePx}px`);
+    if (legend) legend.style.display = 'block';
+  } else {
+    el.classList.remove('baseline-guides');
+    if (legend) legend.style.display = 'none';
+  }
   document.getElementById('demoCode').textContent = `p {\n  font-family: ${fam};\n  font-size: ${size};\n  font-style: ${style};\n  font-weight: ${weight};\n  color: ${colorName};\n  text-align: ${align};\n  text-decoration: ${deco};\n  text-indent: ${indent};\n  line-height: ${lh};\n}`;
+}
+
+function checkMission(num) {
+  const fam = document.getElementById('fFam').value;
+  const sizeNum = parseInt(document.getElementById('fSize').value, 10);
+  const colorName = document.getElementById('fColor').selectedOptions[0].text;
+  const align = document.getElementById('tAlign').value;
+  const indent = document.getElementById('tIndent').value;
+  const lh = document.getElementById('lHeight').value;
+  let ok = false;
+  if (num === 1) ok = (colorName === 'blue' && fam === 'sans-serif' && sizeNum === 20);
+  if (num === 2) ok = (align === 'justify' && indent === '2em' && lh === '2');
+  if (num === 3) ok = (colorName !== 'black' && sizeNum >= 22 && align === 'center');
+  const st = document.getElementById(`mStatus${num}`);
+  const card = document.getElementById(`mCard${num}`);
+  if (ok) {
+    s1MissionsDone[num] = true;
+    card.classList.add('done');
+    st.innerHTML = '<span class="ok">Đạt! ✓</span>';
+    t2StationsDone.s1 = true;
+    updateT2Progress();
+  } else {
+    if (num === 1 && colorName === 'blue' && fam === 'sans-serif' && sizeNum !== 20) {
+      st.innerHTML = `<span class="err">Chưa đạt: cỡ chữ đang là ${sizeNum}px (cần 20px)!</span>`;
+    } else {
+      st.innerHTML = '<span class="err">Chưa đạt, chỉnh lại nhé!</span>';
+    }
+  }
+}
+
+function answerS2Q1(choice, btn) {
+  const fb = document.getElementById('s2q1Feedback');
+  if (choice === 0) {
+    btn.classList.add('correct');
+    fb.innerHTML = '<span class="ok">Chính xác! h1 màu đỏ, căn giữa; p căn đều hai bên.</span>';
+    s2PartsDone.q1 = true;
+    if (s2PartsDone.q1 && s2PartsDone.q2) { t2StationsDone.s2 = true; updateT2Progress(); }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 500);
+    fb.innerHTML = '<span class="err">Chưa đúng, em xem lại thuộc tính color và text-align nhé!</span>';
+  }
+}
+
+function runS2BodyDemo(apply) {
+  const box = document.getElementById('s2BodyPreview');
+  const fb = document.getElementById('s2q2Feedback');
+  if (apply) {
+    box.style.color = 'blue';
+    fb.innerHTML = '<span class="ok">Nhận xét: Cả thẻ h4 và p bên trong body đều kế thừa màu xanh dương (blue)!</span>';
+    s2PartsDone.q2 = true;
+    if (s2PartsDone.q1 && s2PartsDone.q2) { t2StationsDone.s2 = true; updateT2Progress(); }
+  } else {
+    box.style.color = '#1c2c2c';
+    fb.textContent = '';
+  }
+}
+
+let h1RuleOrder = ['imp', 'last'];
+
+function handleH1RuleChange(ruleKey) {
+  const checked = document.getElementById(ruleKey === 'imp' ? 'cH1Imp' : 'cH1Last').checked;
+  h1RuleOrder = h1RuleOrder.filter(k => k !== ruleKey);
+  if (checked) {
+    h1RuleOrder.push(ruleKey);
+  }
+  updateCascade();
 }
 
 function updateCascade() {
@@ -1429,14 +1834,103 @@ function updateCascade() {
   const cLast = document.getElementById('cH1Last').checked;
   const cStar = document.getElementById('cStar').checked;
   const h1 = document.getElementById('casH1'), h2 = document.getElementById('casH2'), p = document.getElementById('casP');
+
   let baseColor = cStar ? '#6c757d' : '#1c2c2c';
   if (cBody) baseColor = '#1864ab';
-  h2.style.color = baseColor; p.style.color = baseColor;
-  let h1Color = baseColor, h1Align = 'left';
-  if (cImp) { h1Color = '#c92a2a'; h1Align = 'center'; }
-  if (cLast) { h1Color = '#2b8a3e'; if (!cImp) h1Align = 'left'; }
-  h1.style.color = h1Color; h1.style.textAlign = h1Align;
-  document.getElementById('cascadeNote').innerHTML = `<strong>Giải thích:</strong> h1 căn <strong>${h1Align}</strong>` + (cImp ? ' (<code>!important</code>)' : (cLast ? ' (quy tắc viết sau)' : '')) + `. Màu h2, p: <strong>${cBody ? 'blue (từ body)' : (cStar ? 'gray (từ *)' : 'mặc định')}</strong>.`;
+  h2.style.color = baseColor;
+  p.style.color = baseColor;
+
+  const activeOrder = h1RuleOrder.filter(k => (k === 'imp' && cImp) || (k === 'last' && cLast));
+  const lastActive = activeOrder.length > 0 ? activeOrder[activeOrder.length - 1] : null;
+
+  let h1Align = 'left';
+  let alignNote = 'mặc định (left)';
+  if (cImp) {
+    h1Align = 'center';
+    alignNote = 'center (do có !important thắng quy tắc thường)';
+  } else if (cLast) {
+    h1Align = 'left';
+    alignNote = 'left (từ quy tắc viết sau)';
+  }
+
+  let h1Color = baseColor;
+  let colorNote = cBody ? 'blue (từ body)' : (cStar ? 'gray (từ *)' : 'mặc định');
+  if (lastActive === 'imp') {
+    h1Color = '#c92a2a';
+    colorNote = cLast
+      ? 'red (quy tắc viết sau thắng quy tắc viết trước vì cùng không có !important)'
+      : 'red (từ quy tắc có !important)';
+  } else if (lastActive === 'last') {
+    h1Color = '#2b8a3e';
+    colorNote = cImp
+      ? 'green (quy tắc viết sau thắng quy tắc viết trước vì cùng không có !important)'
+      : 'green (từ quy tắc viết sau)';
+  }
+
+  h1.style.color = h1Color;
+  h1.style.textAlign = h1Align;
+
+  document.getElementById('cascadeNote').innerHTML =
+    `<strong>Giải thích:</strong> <code>h1</code> căn <strong>${alignNote}</strong>; chữ <strong>${colorNote}</strong>. ` +
+    `Màu <code>h2, p</code>: <strong>${cBody ? 'blue (từ body)' : (cStar ? 'gray (từ *)' : 'mặc định')}</strong>. ` +
+    `<em>(Lưu ý: !important thắng quy tắc thường; khi cùng mức ưu tiên, quy tắc viết sau thắng quy tắc viết trước theo từng thuộc tính.)</em>`;
+}
+
+function answerS3Pred(num, val, btn) {
+  const fb = document.getElementById(`s3p${num}Feedback`);
+  const correct = (num === 1 && val === 'sai') || (num === 2 && val === 'center');
+  if (correct) {
+    btn.classList.add('correct');
+    fb.innerHTML = num === 1
+      ? '<span class="ok">Đúng rồi! sans-serif là phông KHÔNG chân (chỉ serif mới có chân).</span>'
+      : '<span class="ok">Chính xác! Thuộc tính gắn !important luôn được ưu tiên cao nhất.</span>';
+    s3PartsDone[`p${num}`] = true;
+    if (s3PartsDone.p1 && s3PartsDone.p2) { t2StationsDone.s3 = true; updateT2Progress(); }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 500);
+    fb.innerHTML = '<span class="err">Chưa chính xác, em thử chọn lại nhé!</span>';
+  }
+}
+
+function checkDoctorCSS() {
+  const code = document.getElementById('doctorEditor').value;
+  const hasSemi = /color\s*:\s*red\s*;/.test(code);
+  const hasTextAlign = /text-align\s*:\s*center\s*;?/.test(code);
+  const hasIndent = /text-indent\s*:\s*2em\s*;?/.test(code);
+  const h1 = document.getElementById('docH1');
+  const p = document.getElementById('docP');
+  const fb = document.getElementById('doctorFeedback');
+
+  h1.style.color = hasSemi ? '#c92a2a' : '#1c2c2c';
+  h1.style.textAlign = hasTextAlign ? 'center' : 'left';
+  p.style.textIndent = hasIndent ? '2em' : '0px';
+
+  if (hasSemi && hasTextAlign && hasIndent) {
+    fb.innerHTML = '<span class="ok">Xuất sắc! Em đã sửa đúng cả 2 lỗi cú pháp và hoàn thành Trạm 4 (3.4NC1a)!</span>';
+    t2StationsDone.s4 = true;
+    updateT2Progress();
+  } else {
+    const missing = [];
+    if (!hasSemi) missing.push('thiếu dấu chấm phẩy sau <code>color: red</code>');
+    if (!hasTextAlign) missing.push('thuộc tính căn lề phải là <code>text-align: center;</code>');
+    if (!hasIndent) missing.push('giữ nguyên <code>text-indent: 2em;</code> cho thẻ <code>p</code>');
+    fb.innerHTML = `<span class="err">Còn lỗi:</span> ${missing.join('; ')}.`;
+  }
+}
+
+function toggleDoctorHint() {
+  const h = document.getElementById('doctorHint');
+  h.style.display = h.style.display === 'none' ? 'block' : 'none';
+}
+
+function resetDoctorCSS() {
+  document.getElementById('doctorEditor').value = `h1 {\n  color: red\n  line-align: center;\n}\np {\n  text-indent: 2em;\n}`;
+  document.getElementById('docH1').removeAttribute('style');
+  document.getElementById('docH1').style.marginTop = '0';
+  document.getElementById('docP').removeAttribute('style');
+  document.getElementById('docP').style.margin = '0';
+  document.getElementById('doctorFeedback').textContent = 'Trạng thái: Chưa kiểm tra mã.';
 }
 
 // 03. MA TRẬN SẮC MÀU
@@ -1602,6 +2096,7 @@ function resetMatrix() {
   refreshMatrix();
 }
 
+// Fireworks & Celebration Audio
 const fwCanvas = document.getElementById('fireworksCanvas');
 const fwCtx = fwCanvas.getContext('2d');
 let fwParticles = [];
@@ -1613,6 +2108,124 @@ function resizeFw() {
   fwCanvas.width = window.innerWidth;
   fwCanvas.height = window.innerHeight;
 }
+window.addEventListener('resize', resizeFw);
+resizeFw();
+
+function spawnBurst(x, y) {
+  const colors = ['#ff6b6b', '#ffd43b', '#51cf66', '#339af0', '#cc5de8', '#ffa94d'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  for (let i = 0; i < 36; i++) {
+    const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+    const speed = 2 + Math.random() * 4;
+    fwParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      color
+    });
+  }
+}
+
+function loopFw() {
+  if (!fwActive) return;
+  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+  fwParticles = fwParticles.filter(p => p.alpha > 0.03);
+  fwParticles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.alpha -= 0.015;
+    fwCtx.globalAlpha = Math.max(0, p.alpha);
+    fwCtx.fillStyle = p.color;
+    fwCtx.beginPath();
+    fwCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    fwCtx.fill();
+  });
+  fwCtx.globalAlpha = 1;
+  fwAnimId = requestAnimationFrame(loopFw);
+}
+
+function startFireworks() {
+  if (fwActive) return;
+  fwActive = true;
+  fwCanvas.classList.add('active');
+  spawnBurst(fwCanvas.width * 0.3, fwCanvas.height * 0.3);
+  spawnBurst(fwCanvas.width * 0.7, fwCanvas.height * 0.28);
+  fwSpawners.push(setInterval(() => {
+    spawnBurst(fwCanvas.width * (0.2 + Math.random() * 0.6), fwCanvas.height * (0.2 + Math.random() * 0.35));
+  }, 850));
+  loopFw();
+}
+
+function stopFireworks() {
+  fwActive = false;
+  fwCanvas.classList.remove('active');
+  if (fwAnimId) cancelAnimationFrame(fwAnimId);
+  fwSpawners.forEach(t => clearInterval(t));
+  fwSpawners = [];
+  fwParticles = [];
+  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+}
+
+let musicPlaying = false;
+let musicInterval = null;
+function playChillMelody() {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [392, 440, 493.88, 523.25, 493.88, 440, 392, 329.63];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.35);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.35 + 0.32);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.35);
+      osc.stop(audioCtx.currentTime + i * 0.35 + 0.34);
+    });
+  } catch (e) {}
+}
+
+function startChillMusic() {
+  if (musicPlaying) return;
+  musicPlaying = true;
+  playChillMelody();
+  musicInterval = setInterval(playChillMelody, 3200);
+  const btn = document.getElementById('toggleSoundBtn');
+  if (btn) btn.textContent = 'Nhạc Happy New Year: Đang bật';
+}
+
+function stopChillMusic() {
+  musicPlaying = false;
+  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+  const btn = document.getElementById('toggleSoundBtn');
+  if (btn) btn.textContent = 'Nhạc Happy New Year: Đã tắt';
+}
+
+function toggleChillMusic() {
+  if (musicPlaying) stopChillMusic();
+  else startChillMusic();
+}
+
+function triggerCelebration() {
+  startFireworks();
+  startChillMusic();
+  document.getElementById('winModal').classList.add('open');
+}
+
+function closeWinModal() {
+  document.getElementById('winModal').classList.remove('open');
+}
+
+// 04. THỰC HÀNH - VẬN DỤNG
 const cardHTML1 = `<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -1880,6 +2493,8 @@ if (document.getElementById('autoRpsToggle')?.checked) {
 }
 updateDemo();
 updateCascade();
+updateInclusiveDemo();
+updateT2Progress();
 buildMatrixBoard();
 buildLegend();
 buildCharQuestions();
