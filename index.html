@@ -1108,8 +1108,8 @@ p {
       <div class="ctrl-row">
         <span id="matrixProgress" class="tag">Đã giải: 0 / 11 câu hỏi</span>
         <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
-        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Happy New Year: Đang bật</button>
-        <button class="btn outline" onclick="stopFireworks()">Tắt pháo hoa</button>
+        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()" style="display:none;">Nhạc Happy New Year: Đang bật</button>
+        <button class="btn outline" id="stopFireworksBtn" onclick="stopFireworks()" style="display:none;">Tắt pháo hoa</button>
       </div>
       <div class="matrix-layout">
         <div>
@@ -2065,7 +2065,11 @@ function refreshMatrix() {
 
   document.getElementById('matrixProgress').textContent = `Đã giải: ${unlockedChars.size} / ${charQuestions.length} mảnh`;
   const banner = document.getElementById('matrixBanner');
+  const soundBtn = document.getElementById('toggleSoundBtn');
+  const fwBtn = document.getElementById('stopFireworksBtn');
   if (unlockedChars.size === charQuestions.length) {
+    if (soundBtn) soundBtn.style.display = 'inline-flex';
+    if (fwBtn) fwBtn.style.display = 'inline-flex';
     const finalMsg = ['H','A','P','P','Y',' ','N','E','W',' ','Y','E','A','R',' ','2','0','2','7'].join('');
     banner.textContent = `HOÀN TẤT GIẢI MÃ: ${finalMsg}!`;
     banner.style.background = '#d3f9d8';
@@ -2083,6 +2087,10 @@ function resetMatrix() {
   shuffleDisplayOrder();
   stopFireworks();
   stopChillMusic();
+  const soundBtn = document.getElementById('toggleSoundBtn');
+  const fwBtn = document.getElementById('stopFireworksBtn');
+  if (soundBtn) soundBtn.style.display = 'none';
+  if (fwBtn) fwBtn.style.display = 'none';
   const banner = document.getElementById('matrixBanner');
   banner.style.background = '#fff9db';
   banner.style.borderColor = '#f59f00';
@@ -2108,7 +2116,60 @@ function resizeFw() {
 window.addEventListener('resize', resizeFw);
 resizeFw();
 
+// Tạo âm thanh pháo hoa nổ bằng Web Audio API (chạy trực tiếp, không cần tải thêm tệp mp3)
+function playFireworkPopSound() {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    // Tiếng nổ trầm (bùm)
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(140 + Math.random() * 40, now);
+    osc.frequency.exponentialRampToValueAtTime(35, now + 0.18);
+    oscGain.gain.setValueAtTime(0.28, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+
+    // Tiếng xì / vỡ lách tách của pháo hoa
+    const dur = 0.28;
+    const sampleLen = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, sampleLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < sampleLen; i++) {
+      const env = Math.pow(1 - i / sampleLen, 1.9);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600 + Math.random() * 900, now);
+    filter.Q.setValueAtTime(0.9, now);
+
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.22, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+  } catch (e) {}
+}
+
 function spawnBurst(x, y) {
+  playFireworkPopSound();
   const colors = ['#ff6b6b', '#ffd43b', '#51cf66', '#339af0', '#cc5de8', '#ffa94d'];
   const color = colors[Math.floor(Math.random() * colors.length)];
   for (let i = 0; i < 36; i++) {
@@ -2220,7 +2281,7 @@ const cardHTML1 = `<!DOCTYPE html>
 <body>
   <div class="card-box">
     <h1>MỤC TIÊU &amp; KHÁT VỌNG BỨT PHÁ 2027</h1>
-    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
+    <p class="subtitle">Người lập thiệp: <strong>Họ và tên – Lớp</strong></p>
     <h2>Mục tiêu học tập &amp; rèn luyện</h2>
     <p>Chủ động rèn luyện tư duy Tin học, thiết kế sản phẩm số hữu ích và duy trì thói quen tự học đều đặn mỗi ngày.</p>
     <h2>Định hướng bản thân &amp; lời chúc</h2>
@@ -2276,7 +2337,7 @@ const cardHTML2 = `<!DOCTYPE html>
 <body>
   <div class="card-box">
     <h1>GIEO MẦM TRI THỨC &amp; BÌNH AN</h1>
-    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
+    <p class="subtitle">Người lập thiệp: <strong>Họ và tên – Lớp</strong></p>
     <h2>Mục tiêu học tập &amp; rèn luyện</h2>
     <p>Nâng cao kỹ năng trình bày trang web khoa học, tách bạch cấu trúc HTML và định dạng CSS rõ ràng, chuẩn xác.</p>
     <h2>Định hướng bản thân &amp; lời chúc</h2>
