@@ -706,6 +706,8 @@
 <body>
 
 <canvas id="fireworksCanvas"></canvas>
+<audio id="applauseAudio" src="tiengvotay.mp3" preload="auto"></audio>
+<audio id="happyNewYearAudio" src="HappyNewYear.mp3" preload="auto" loop></audio>
 
 <header>
   <div>
@@ -1106,7 +1108,7 @@ p {
       <div class="ctrl-row">
         <span id="matrixProgress" class="tag">Đã giải: 0 / 11 câu hỏi</span>
         <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
-        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Chúc mừng: Đang bật</button>
+        <button class="btn outline" id="toggleSoundBtn" onclick="toggleChillMusic()">Nhạc Happy New Year: Đang bật</button>
         <button class="btn outline" onclick="stopFireworks()">Tắt pháo hoa</button>
       </div>
       <div class="matrix-layout">
@@ -1270,7 +1272,7 @@ p {
     <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 CHỮ CÁI!</h2>
     <p>Chúc mừng em đã hoàn thành bức tranh ma trận sắc màu:</p>
     <div id="revealedBannerText" style="font-size:1.3rem; font-weight:800; color:#c92a2a; margin:8px 0;"></div>
-    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Chúc mừng</strong> đang phát trực tiếp cùng lớp!</p>
+    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát trực tiếp cùng lớp!</p>
     <div class="ctrl-row" style="justify-content:center; margin-top:10px;">
       <button class="btn outline" onclick="toggleChillMusic()">Bật / Tắt giai điệu</button>
       <button class="btn" onclick="closeWinModal()">Đóng hộp thoại (giữ pháo hoa)</button>
@@ -1461,54 +1463,27 @@ function startRpsRound(allowAutoRematch = true) {
   }, 75);
 }
 
-// Tổng hợp âm thanh tiếng vỗ tay chúc mừng bằng Web Audio API
+// Phát âm thanh tiếng vỗ tay từ tệp tiengvotay.mp3
 function playApplauseSound() {
   if (applauseMuted) return;
+  const audio = document.getElementById('applauseAudio');
+  if (!audio) return;
   try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
     }
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
 
-    const now = audioCtx.currentTime;
-    const clapCount = 26;
-    for (let c = 0; c < clapCount; c++) {
-      const startTime = now + c * 0.065 + (Math.random() * 0.025);
-      const duration = 0.055 + Math.random() * 0.03;
-      const sampleLen = Math.floor(audioCtx.sampleRate * duration);
-      const buf = audioCtx.createBuffer(1, sampleLen, audioCtx.sampleRate);
-      const chData = buf.getChannelData(0);
-      for (let i = 0; i < sampleLen; i++) {
-        const t = i / sampleLen;
-        const env = Math.pow(1 - t, 2.2) * (t < 0.08 ? t / 0.08 : 1);
-        chData[i] = (Math.random() * 2 - 1) * env;
-      }
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = buf;
-
-      const bandpass = audioCtx.createBiquadFilter();
-      bandpass.type = 'bandpass';
-      bandpass.frequency.setValueAtTime(1350 + Math.random() * 750, startTime);
-      bandpass.Q.setValueAtTime(1.15, startTime);
-
-      const highpass = audioCtx.createBiquadFilter();
-      highpass.type = 'highpass';
-      highpass.frequency.setValueAtTime(650, startTime);
-
-      const gain = audioCtx.createGain();
-      const crescendo = 0.14 + Math.min(0.14, (c / clapCount) * 0.14);
-      gain.gain.setValueAtTime(crescendo, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-      src.connect(bandpass);
-      bandpass.connect(highpass);
-      highpass.connect(gain);
-      gain.connect(audioCtx.destination);
-      src.start(startTime);
-    }
+// Dừng âm thanh tiếng vỗ tay
+function stopApplauseSound() {
+  const audio = document.getElementById('applauseAudio');
+  if (!audio) return;
+  try {
+    audio.pause();
+    audio.currentTime = 0;
   } catch (e) {}
 }
 
@@ -1519,7 +1494,9 @@ function toggleApplauseMute() {
   if (btn) {
     btn.textContent = applauseMuted ? 'Âm thanh vỗ tay: Đã tắt' : 'Âm thanh vỗ tay: Đang bật';
   }
-  if (!applauseMuted && document.getElementById('tugVictoryBanner').classList.contains('show')) {
+  if (applauseMuted) {
+    stopApplauseSound();
+  } else if (document.getElementById('tugVictoryBanner').classList.contains('show')) {
     playApplauseSound();
   }
 }
@@ -1541,6 +1518,7 @@ function showTugVictory(winnerText, summaryText) {
 function hideTugVictory() {
   const banner = document.getElementById('tugVictoryBanner');
   if (banner) banner.classList.remove('show');
+  stopApplauseSound();
 }
 
 // Cập nhật điểm số và vị trí nút thắt trên dây kéo co (giới hạn trong phạm vi 5 câu)
@@ -1982,6 +1960,17 @@ charQuestions.forEach(item => { colorByChar[item.char] = item.color; });
 let unlockedChars = new Set();
 const faintPool = "BCDFGHJKLMNPQRSTVWXYZ";
 
+// Trộn ngẫu nhiên thứ tự các mảnh chữ cái để học sinh không đoán trước thông điệp
+let displayOrder = [];
+function shuffleDisplayOrder() {
+  displayOrder = charQuestions.map((_, idx) => idx);
+  for (let i = displayOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [displayOrder[i], displayOrder[j]] = [displayOrder[j], displayOrder[i]];
+  }
+}
+shuffleDisplayOrder();
+
 function buildMatrixBoard() {
   const grid = document.getElementById('matrixGrid');
   grid.innerHTML = '';
@@ -2009,21 +1998,26 @@ function buildMatrixBoard() {
 
 function buildLegend() {
   const bar = document.getElementById('legendBar');
-  bar.innerHTML = charQuestions.map((item, i) =>
-    `<span class="lg-chip" id="lg_${item.char}">Mảnh ${i + 1}: ?</span>`
-  ).join('');
+  bar.innerHTML = displayOrder.map((qi, pos) => {
+    const item = charQuestions[qi];
+    return `<span class="lg-chip" id="lg_${item.char}">Mảnh ${pos + 1}: ?</span>`;
+  }).join('');
 }
 
 function buildCharQuestions() {
   const wrap = document.getElementById('matrixQuestions');
-  wrap.innerHTML = charQuestions.map((item, qi) => `
+  wrap.innerHTML = displayOrder.map((qi, pos) => {
+    const item = charQuestions[qi];
+    const cleanQ = item.q.replace(/^Mảnh \d+:\s*/, '');
+    return `
     <div class="q-item">
-      <div class="q-title">${item.q}</div>
+      <div class="q-title">Câu ${pos + 1}: ${cleanQ}</div>
       <div class="choice-row" id="cq_${qi}">
         ${item.opts.map((o, oi) => `<button class="c-btn" onclick="pickCharAns(${qi}, ${oi}, this)">${o}</button>`).join('')}
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function pickCharAns(qi, oi, btn) {
@@ -2054,16 +2048,18 @@ function refreshMatrix() {
     }
   });
 
-  charQuestions.forEach((item, i) => {
+  displayOrder.forEach((qi, pos) => {
+    const item = charQuestions[qi];
     const chip = document.getElementById('lg_' + item.char);
+    if (!chip) return;
     if (unlockedChars.has(item.char)) {
       chip.classList.add('done');
       chip.style.backgroundColor = item.color;
-      chip.textContent = `Mảnh ${i + 1}: ${item.char}`;
+      chip.textContent = `Mảnh ${pos + 1}: ${item.char}`;
     } else {
       chip.classList.remove('done');
       chip.style.backgroundColor = '#f8f9fa';
-      chip.textContent = `Mảnh ${i + 1}: ?`;
+      chip.textContent = `Mảnh ${pos + 1}: ?`;
     }
   });
 
@@ -2084,6 +2080,7 @@ function refreshMatrix() {
 
 function resetMatrix() {
   unlockedChars.clear();
+  shuffleDisplayOrder();
   stopFireworks();
   stopChillMusic();
   const banner = document.getElementById('matrixBanner');
@@ -2169,43 +2166,30 @@ function stopFireworks() {
 }
 
 let musicPlaying = false;
-let musicInterval = null;
-function playChillMelody() {
-  try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const notes = [392, 440, 493.88, 523.25, 493.88, 440, 392, 329.63];
-    notes.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.35);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.35 + 0.32);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + i * 0.35);
-      osc.stop(audioCtx.currentTime + i * 0.35 + 0.34);
-    });
-  } catch (e) {}
-}
-
 function startChillMusic() {
-  if (musicPlaying) return;
+  const audio = document.getElementById('happyNewYearAudio');
+  if (!audio) return;
   musicPlaying = true;
-  playChillMelody();
-  musicInterval = setInterval(playChillMelody, 3200);
+  try {
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
+    }
+  } catch (e) {}
   const btn = document.getElementById('toggleSoundBtn');
   if (btn) btn.textContent = 'Nhạc Happy New Year: Đang bật';
 }
 
 function stopChillMusic() {
+  const audio = document.getElementById('happyNewYearAudio');
   musicPlaying = false;
-  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+  if (audio) {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (e) {}
+  }
   const btn = document.getElementById('toggleSoundBtn');
   if (btn) btn.textContent = 'Nhạc Happy New Year: Đã tắt';
 }
