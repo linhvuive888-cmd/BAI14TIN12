@@ -57,10 +57,58 @@
     cursor: pointer;
     transition: all 0.15s;
   }
-  nav button.active, nav button:hover {
+  nav button.active, nav button:hover:not(.locked) {
     background: var(--teal);
     color: #fff;
     border-color: var(--teal);
+  }
+  nav button.locked {
+    background: #eef2f1;
+    color: #7b8a8a;
+    border-style: dashed;
+    cursor: not-allowed;
+    opacity: 0.78;
+  }
+  nav button.done-tab:not(.active) {
+    border-color: #2b8a3e;
+    color: #1b4332;
+    background: #ebfbee;
+  }
+  .tab-lock-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff9db;
+    border: 1px solid #f59f00;
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    color: #7c2d12;
+  }
+  .tab-lock-bar.unlocked {
+    background: #d3f9d8;
+    border-color: #2b8a3e;
+    color: #1b4332;
+  }
+  #lockNotice {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #102a2b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 90;
+    display: none;
+    max-width: 92vw;
+    text-align: center;
   }
   main {
     max-width: 1240px;
@@ -717,16 +765,18 @@
   <div class="sub">GV: Nguyễn Thị Lê Mộng Linh</div>
 </header>
 
+<div id="lockNotice"></div>
 <nav>
-  <button class="active" onclick="showTab('t1', this)">01. Khởi động</button>
-  <button onclick="showTab('t2', this)">02. Khám phá & Thử nghiệm</button>
-  <button onclick="showTab('t3', this)">03. Luyện tập (Ma trận sắc màu)</button>
-  <button onclick="showTab('t4', this)">04. Thực hành – Vận dụng (Thiệp 2027)</button>
+  <button id="nav-t1" class="active" onclick="showTab('t1', this)">01. Khởi động</button>
+  <button id="nav-t2" class="locked" onclick="showTab('t2', this)">🔒 02. Khám phá &amp; Thử nghiệm</button>
+  <button id="nav-t3" class="locked" onclick="showTab('t3', this)">🔒 03. Luyện tập (Ma trận sắc màu)</button>
+  <button id="nav-t4" class="locked" onclick="showTab('t4', this)">🔒 04. Thực hành – Vận dụng (Thiệp 2027)</button>
 </nav>
 
 <main>
   <!-- TAB 1: KHỞI ĐỘNG -->
   <section id="t1" class="tab active">
+    <div class="tab-lock-bar" id="lockBarT1"><span><strong>Điều kiện mở khóa Tab 2:</strong> Hoàn thành 5 câu Kéo co tri thức (Phần 1A) <em>và</em> bấm thử <strong>Bật CSS</strong> ở Phần 1B.</span><span id="lockStateT1" class="tag" style="margin-left:0;">Đang học Tab 1</span></div>
     <div class="card">
       <h2>Phần 1A: Trò chơi Kéo co tri thức – 5 câu kiểm tra bài cũ (Bài 13)</h2>
       <p>Hai đội <strong>Đội A (Đỏ)</strong> và <strong>Đội B (Xanh)</strong> oẳn tù tì giành quyền trả lời trước mỗi câu hỏi và cùng trả lời 5 câu ôn tập Bài 13 để kéo nút thắt về phía đội mình.</p>
@@ -832,6 +882,7 @@
 
   <!-- TAB 2: KHÁM PHÁ & THỬ NGHIỆM (4 TRẠM + CHẾ ĐỘ HÒA NHẬP) -->
   <section id="t2" class="tab">
+    <div class="tab-lock-bar" id="lockBarT2"><span><strong>Điều kiện mở khóa Tab 3:</strong> Hoàn thành đủ <strong>4 / 4 trạm</strong> khám phá bên dưới.</span><span id="lockStateT2" class="tag" style="margin-left:0;">0 / 4 trạm</span></div>
     <div class="t2-topbar">
       <div class="t2-progress-wrap">
         <strong style="color:var(--teal);">Tiến độ khám phá:</strong>
@@ -1102,9 +1153,10 @@ p {
 
   <!-- TAB 3: LUYỆN TẬP - MA TRẬN SẮC MÀU (THÔNG ĐIỆP BÍ ẨN) -->
   <section id="t3" class="tab">
+    <div class="tab-lock-bar" id="lockBarT3"><span><strong>Điều kiện mở khóa Tab 4:</strong> Giải mã đúng đủ <strong>11 / 11 ký tự</strong> trong Ma trận sắc màu.</span><span id="lockStateT3" class="tag" style="margin-left:0;">0 / 11 ký tự</span></div>
     <div class="card">
       <h2>Luyện tập: Ma trận sắc màu – Giải mã thông điệp bí ẩn</h2>
-      <p>Có <strong>11 câu hỏi</strong> tương ứng <strong>11 ký tự</strong> cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu ký tự đó; hoàn thành đủ 11 câu để mở ra thông điệp bí ẩn!</p>
+      <p>Có <strong>11 câu hỏi</strong> tương ứng <strong>11 ký tự</strong> (8 chữ cái và 3 chữ số) cần giải mã. Trả lời đúng từng câu sẽ bật hiện và tô màu ký tự đó; hoàn thành đủ 11 câu để mở ra thông điệp bí ẩn!</p>
       <div class="ctrl-row">
         <span id="matrixProgress" class="tag">Đã giải: 0 / 11 câu hỏi</span>
         <button class="btn outline" onclick="resetMatrix()">Làm lại ma trận</button>
@@ -1113,7 +1165,7 @@ p {
       </div>
       <div class="matrix-layout">
         <div>
-          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng ký tự!</div>
+          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng chữ cái!</div>
           <div class="legend-bar" id="legendBar"></div>
           <div class="matrix-scroll">
             <div class="matrix-grid" id="matrixGrid"></div>
@@ -1269,10 +1321,10 @@ p {
 <!-- Modal chúc mừng hoàn thành 11 câu + pháo hoa + nhạc chill -->
 <div class="modal-backdrop" id="winModal">
   <div class="modal-box">
-    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 CÂU HỎI!</h2>
+    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 CHỮ CÁI!</h2>
     <p>Chúc mừng em đã hoàn thành bức tranh ma trận sắc màu:</p>
     <div id="revealedBannerText" style="font-size:1.3rem; font-weight:800; color:#c92a2a; margin:8px 0;"></div>
-    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát dành tặng lớp!</p>
+    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát trực tiếp cùng lớp!</p>
     <div class="ctrl-row" style="justify-content:center; margin-top:10px;">
       <button class="btn outline" onclick="toggleChillMusic()">Bật / Tắt giai điệu</button>
       <button class="btn" onclick="closeWinModal()">Đóng hộp thoại (giữ pháo hoa)</button>
@@ -1281,8 +1333,93 @@ p {
 </div>
 
 <script>
+// Cơ chế khóa tuần tự từng tab: hoàn thành Tab trước mới mở Tab sau
+const unlockedTabs = { t1: true, t2: false, t3: false, t4: false };
+const tabDoneState = { t1: false, t2: false, t3: false };
+let t1TugDone = false;
+let t1IntroCssTried = false;
+let lockNoticeTimer = null;
+
+function showLockNotice(msg) {
+  const el = document.getElementById('lockNotice');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  if (lockNoticeTimer) clearTimeout(lockNoticeTimer);
+  lockNoticeTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function updateNavLocks() {
+  const labels = {
+    t1: '01. Khởi động',
+    t2: '02. Khám phá & Thử nghiệm',
+    t3: '03. Luyện tập (Ma trận sắc màu)',
+    t4: '04. Thực hành – Vận dụng (Thiệp 2027)'
+  };
+  ['t1', 't2', 't3', 't4'].forEach(id => {
+    const btn = document.getElementById('nav-' + id);
+    if (!btn) return;
+    btn.classList.toggle('locked', !unlockedTabs[id]);
+    btn.classList.toggle('done-tab', !!tabDoneState[id]);
+    btn.textContent = (unlockedTabs[id] ? '' : '🔒 ') + (tabDoneState[id] ? '✓ ' : '') + labels[id];
+  });
+}
+
+function checkUnlockT2() {
+  const bar = document.getElementById('lockBarT1');
+  const st = document.getElementById('lockStateT1');
+  if (t1TugDone && t1IntroCssTried && !unlockedTabs.t2) {
+    unlockedTabs.t2 = true;
+    tabDoneState.t1 = true;
+    updateNavLocks();
+    if (bar) bar.classList.add('unlocked');
+    if (st) st.textContent = 'Đã mở khóa Tab 2 ✓';
+    showLockNotice('🎉 Đã hoàn thành Tab 1! Tab 2 (Khám phá & Thử nghiệm) đã được mở khóa.');
+  } else if (st && !unlockedTabs.t2) {
+    const parts = [];
+    if (t1TugDone) parts.push('Xong kéo co');
+    if (t1IntroCssTried) parts.push('Đã bật CSS');
+    st.textContent = parts.length ? parts.join(' • ') : 'Đang học Tab 1';
+  }
+}
+
+function checkUnlockT3() {
+  const doneCount = Object.values(t2StationsDone).filter(Boolean).length;
+  const bar = document.getElementById('lockBarT2');
+  const st = document.getElementById('lockStateT2');
+  if (st && !unlockedTabs.t3) st.textContent = `${doneCount} / 4 trạm`;
+  if (doneCount === 4 && !unlockedTabs.t3) {
+    unlockedTabs.t3 = true;
+    tabDoneState.t2 = true;
+    updateNavLocks();
+    if (bar) bar.classList.add('unlocked');
+    if (st) st.textContent = 'Đã mở khóa Tab 3 ✓';
+    showLockNotice('🎉 Đã hoàn thành 4/4 trạm Tab 2! Tab 3 (Luyện tập) đã được mở khóa.');
+  }
+}
+
+function checkUnlockT4() {
+  const bar = document.getElementById('lockBarT3');
+  const st = document.getElementById('lockStateT3');
+  if (st && !unlockedTabs.t4) st.textContent = `${unlockedChars.size} / ${charQuestions.length} ký tự`;
+  if (unlockedChars.size === charQuestions.length && !unlockedTabs.t4) {
+    unlockedTabs.t4 = true;
+    tabDoneState.t3 = true;
+    updateNavLocks();
+    if (bar) bar.classList.add('unlocked');
+    if (st) st.textContent = 'Đã mở khóa Tab 4 ✓';
+    showLockNotice('🎉 Đã giải mã đủ 11/11 ký tự Tab 3! Tab 4 (Thực hành) đã được mở khóa.');
+  }
+}
+
 // Chuyển đổi giữa các tab nội dung chính của bài giảng
 function showTab(id, btn) {
+  if (!unlockedTabs[id]) {
+    if (id === 't2') showLockNotice('🔒 Tab 2 đang khóa! Hãy hoàn thành 5 câu kéo co và bấm Bật CSS ở Tab 1.');
+    else if (id === 't3') showLockNotice('🔒 Tab 3 đang khóa! Hãy hoàn thành đủ 4/4 trạm khám phá ở Tab 2.');
+    else if (id === 't4') showLockNotice('🔒 Tab 4 đang khóa! Hãy giải mã đủ 11/11 ký tự trong Ma trận ở Tab 3.');
+    return;
+  }
   document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -1542,7 +1679,8 @@ function nextTugQuestion() {
   if (tugIdx < tugQuestions.length) {
     tugIdx++;
   }
-  renderTug();
+  updateNavLocks();
+renderTug();
   if (tugIdx < tugQuestions.length && document.getElementById('autoRpsToggle')?.checked) {
     startRpsRound(true);
   }
@@ -1561,6 +1699,8 @@ function renderTug() {
     const summaryText = `Tỉ số chung cuộc: Đội A ${scoreA} - ${scoreB} Đội B. Chúc mừng đội giành chiến thắng!`;
     box.innerHTML = `<strong>Kết thúc kéo co (đủ ${tugQuestions.length} câu):</strong> ${winner} ${escapeHtml(summaryText)} Hãy bấm <em>Chuyển sang Bật/Tắt CSS (Bước 1B)</em> để tiếp tục!`;
     showTugVictory(winner, summaryText);
+    t1TugDone = true;
+    checkUnlockT2();
     return;
   }
   hideTugVictory();
@@ -1652,6 +1792,8 @@ function toggleIntroCSS(on) {
     h.style.color = '#c92a2a'; h.style.fontFamily = 'sans-serif'; h.style.textAlign = 'center'; h.style.textDecoration = 'underline';
     p.style.color = '#123e40'; p.style.fontFamily = 'Georgia, serif'; p.style.fontStyle = 'italic'; p.style.textIndent = '2em'; p.style.lineHeight = '1.7';
     st.textContent = 'Đang BẬT CSS';
+    t1IntroCssTried = true;
+    checkUnlockT2();
     cd.textContent = `h1 {\n  color: red;\n  font-family: sans-serif;\n  text-align: center;\n  text-decoration: underline;\n}\np {\n  font-family: Georgia, serif;\n  font-style: italic;\n  text-indent: 2em;\n  line-height: 1.7;\n}`;
   } else {
     h.removeAttribute('style'); h.style.marginTop = '0';
@@ -1674,6 +1816,7 @@ function updateT2Progress() {
   const txt = document.getElementById('t2ProgressText');
   if (fill) fill.style.width = `${pct}%`;
   if (txt) txt.textContent = `${doneCount} / 4 trạm hoàn thành`;
+  checkUnlockT3();
   ['s1', 's2', 's3', 's4'].forEach((k, idx) => {
     const b = document.getElementById(`badgeS${idx + 1}`);
     if (b) {
@@ -2076,9 +2219,11 @@ function refreshMatrix() {
     banner.style.borderColor = '#2b8a3e';
     banner.style.color = '#1b4332';
     document.getElementById('revealedBannerText').textContent = finalMsg;
+    checkUnlockT4();
     triggerCelebration();
   } else {
-    banner.textContent = `Thông điệp bí ẩn: Đã mở khóa ${unlockedChars.size} / ${charQuestions.length} mảnh ký tự`;
+    banner.textContent = `Thông điệp bí ẩn: Đã mở khóa ${unlockedChars.size} / ${charQuestions.length} ký tự`;
+    checkUnlockT4();
   }
 }
 
@@ -2281,7 +2426,7 @@ const cardHTML1 = `<!DOCTYPE html>
 <body>
   <div class="card-box">
     <h1>MỤC TIÊU &amp; KHÁT VỌNG BỨT PHÁ 2027</h1>
-    <p class="subtitle">Người lập thiệp: <strong>Họ và tên – Lớp</strong></p>
+    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
     <h2>Mục tiêu học tập &amp; rèn luyện</h2>
     <p>Chủ động rèn luyện tư duy Tin học, thiết kế sản phẩm số hữu ích và duy trì thói quen tự học đều đặn mỗi ngày.</p>
     <h2>Định hướng bản thân &amp; lời chúc</h2>
@@ -2337,7 +2482,7 @@ const cardHTML2 = `<!DOCTYPE html>
 <body>
   <div class="card-box">
     <h1>GIEO MẦM TRI THỨC &amp; BÌNH AN</h1>
-    <p class="subtitle">Người lập thiệp: <strong>Họ và tên – Lớp</strong></p>
+    <p class="subtitle">Người lập thiệp: <strong>Học sinh – Lớp 12A5</strong></p>
     <h2>Mục tiêu học tập &amp; rèn luyện</h2>
     <p>Nâng cao kỹ năng trình bày trang web khoa học, tách bạch cấu trúc HTML và định dạng CSS rõ ràng, chuẩn xác.</p>
     <h2>Định hướng bản thân &amp; lời chúc</h2>
