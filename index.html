@@ -1165,7 +1165,7 @@ p {
       </div>
       <div class="matrix-layout">
         <div>
-          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng ký tự!</div>
+          <div class="banner-msg" id="matrixBanner">Thông điệp bí ẩn: Trả lời đúng các câu hỏi để lộ dần từng chữ cái!</div>
           <div class="legend-bar" id="legendBar"></div>
           <div class="matrix-scroll">
             <div class="matrix-grid" id="matrixGrid"></div>
@@ -1321,10 +1321,10 @@ p {
 <!-- Modal chúc mừng hoàn thành 11 câu + pháo hoa + nhạc chill -->
 <div class="modal-backdrop" id="winModal">
   <div class="modal-box">
-    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 KÝ TỰ!</h2>
+    <h2 style="color:#157347; margin-top:0;">GIẢI MÃ THÀNH CÔNG 11 / 11 CHỮ CÁI!</h2>
     <p>Chúc mừng em đã hoàn thành bức tranh ma trận sắc màu:</p>
     <div id="revealedBannerText" style="font-size:1.3rem; font-weight:800; color:#c92a2a; margin:8px 0;"></div>
-    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát tặng cả lớp!</p>
+    <p style="font-size:0.88rem; color:#495057; margin:6px 0;">Pháo hoa đang bung nổ và bài hát <strong>Happy New Year</strong> đang phát trực tiếp cùng lớp!</p>
     <div class="ctrl-row" style="justify-content:center; margin-top:10px;">
       <button class="btn outline" onclick="toggleChillMusic()">Bật / Tắt giai điệu</button>
       <button class="btn" onclick="closeWinModal()">Đóng hộp thoại (giữ pháo hoa)</button>
@@ -1424,6 +1424,12 @@ function showTab(id, btn) {
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+
+  if (id === 't3') {
+    ensureTab3Ready();
+  } else if (id === 't4') {
+    ensureTab4Ready();
+  }
 }
 
 // Cuộn mượt xuống Phần 1B trong Tab Khởi động
@@ -1691,20 +1697,36 @@ function nextTugQuestion() {
     tugIdx++;
   }
   updateNavLocks();
-function shuffleTab2Options() {
-  document.querySelectorAll('#t2 .mini-quiz .opt-grid, #t2 .mini-quiz .ctrl-row').forEach(container => {
-    const btns = Array.from(container.querySelectorAll('button.opt-btn'));
-    if (btns.length > 1) {
-      shuffleArray(btns).forEach(b => container.appendChild(b));
-      const hasPrefix = btns.every(b => /^[A-C]\.\s*/.test(b.textContent.trim()));
-      if (hasPrefix) {
-        const labels = ['A', 'B', 'C'];
-        Array.from(container.querySelectorAll('button.opt-btn')).forEach((b, i) => {
-          b.textContent = labels[i] + '. ' + b.textContent.trim().replace(/^[A-C]\.\s*/, '');
-        });
-      }
+// Đảm bảo Tab 3 luôn hiển thị sẵn ma trận & 11 câu hỏi khi người học mở sang
+function ensureTab3Ready() {
+  const grid = document.getElementById('matrixGrid');
+  const qWrap = document.getElementById('matrixQuestions');
+  const hasGrid = grid && grid.children.length > 0;
+  const hasQ = qWrap && qWrap.children.length > 0;
+  if (!hasGrid || !hasQ) {
+    if (unlockedChars.size === 0 && (!displayOrder || displayOrder.length === 0)) {
+      shuffleDisplayOrder();
     }
-  });
+    buildMatrixBoard();
+    buildLegend();
+    buildCharQuestions();
+    refreshMatrix();
+  }
+}
+
+// Đảm bảo Tab 4 luôn hiển thị sẵn mã styles.css, index.html và khung xem trước Mẫu 1 khi mở sang
+function ensureTab4Ready() {
+  const cssTa = document.getElementById('cssCardEditor');
+  const htmlTa = document.getElementById('htmlCardEditor');
+  const iframe = document.getElementById('cardLiveFrame');
+  const hasCss = cssTa && cssTa.value.trim().length > 0;
+  const hasHtml = htmlTa && htmlTa.value.trim().length > 0;
+  if (!hasCss || !hasHtml) {
+    loadCardTemplate(1);
+document.getElementById('t4Toast').textContent = '';
+  } else if (iframe && !iframe.srcdoc) {
+    applyCard();
+  }
 }
 
 renderTug();
@@ -2725,10 +2747,23 @@ updateCascade();
 updateInclusiveDemo();
 updateT2Progress();
 shuffleTab2Options();
-buildMatrixBoard();
-buildLegend();
-buildCharQuestions();
-refreshMatrix();
+ensureTab3Ready();
+function shuffleTab2Options() {
+  document.querySelectorAll('#t2 .mini-quiz .opt-grid, #t2 .mini-quiz .ctrl-row').forEach(container => {
+    const btns = Array.from(container.querySelectorAll('button.opt-btn'));
+    if (btns.length > 1) {
+      shuffleArray(btns).forEach(b => container.appendChild(b));
+      const hasPrefix = btns.every(b => /^[A-C]\.\s*/.test(b.textContent.trim()));
+      if (hasPrefix) {
+        const labels = ['A', 'B', 'C'];
+        Array.from(container.querySelectorAll('button.opt-btn')).forEach((b, i) => {
+          b.textContent = labels[i] + '. ' + b.textContent.trim().replace(/^[A-C]\.\s*/, '');
+        });
+      }
+    }
+  });
+}
+
 loadCardTemplate(1);
 </script>
 </body>
